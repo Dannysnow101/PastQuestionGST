@@ -206,6 +206,11 @@
     .hidden { display:none !important; }
     footer { text-align:center; color:#74849a; font-size:11px; padding:15px 8px 0; }
     footer strong { color:#dfe7f1; font-weight:900; letter-spacing:.4px; }
+    .feedback { text-align:center; margin-top:18px; padding:12px; border:1px solid var(--border); border-radius:14px; background:rgba(11,23,40,.85); color:#c9d6e6; font-size:14px; }
+    .feedback a { display:inline-block; margin-left:6px; padding:7px 14px; border-radius:99px; background:#25d366; color:#06240f; font-weight:850; text-decoration:none; }
+    .lb-soon { opacity:.6; pointer-events:none; user-select:none; }
+    .soon-badge { padding:3px 9px; border-radius:99px; background:#2a3446; color:#ffd27a; font-size:10px; font-weight:850; letter-spacing:.8px; }
+    .soon-text { padding:14px; text-align:center; color:var(--muted); font-size:13px; }
     .brand-sub strong { color:var(--text); font-weight:900; letter-spacing:.4px; }
     .summary { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
     .chip { padding:6px 12px; border-radius:99px; font-size:13px; font-weight:800; border:1px solid var(--border); }
@@ -308,8 +313,8 @@
 
       <button id="startBtn" class="primary">START TEST</button>
 
-      <div class="hist-wrap">
-        <div class="hist-head"><span id="lbTitle">Leaderboard</span><span>on this device</span></div>
+      <div class="hist-wrap lb-soon" aria-disabled="true">
+        <div class="hist-head"><span id="lbTitle">Leaderboard</span><span class="soon-badge">COMING SOON</span></div>
         <div id="lbList" class="lb"></div>
       </div>
 
@@ -439,6 +444,7 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
       </div>
     </div>
 
+    <div class="feedback">Have feedback? <a href="https://wa.me/2349031483166?text=I%20have%20a%20feedback" target="_blank" rel="noopener">Contact us</a></div>
     <footer>CREATED BY <strong>DANNY SNOW</strong> · Practice material, not an official LASUED examination</footer>
   </main>
 
@@ -706,6 +712,7 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
     /* ===================== HELPERS ===================== */
     const LETTERS = ['A', 'B', 'C', 'D'];
     const $ = (id) => document.getElementById(id);
+    const LEADERBOARD_ON = false; // switch to true once the shared Firebase leaderboard is ready
     const store = {
       get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (_) { return fallback; } },
       set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* storage blocked */ } },
@@ -991,7 +998,7 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
       const field = $('studentName').closest('.field');
       field.classList.remove('err');
       $('nameNote').textContent = exam
-        ? 'Needed in Exam mode. It shows on your result and on the leaderboard if you publish your score.'
+        ? 'Needed in Exam mode. It shows on your result.'
         : 'Optional in Study mode. It shows on your result summary.';
     }
     function renderIntro() {
@@ -1018,7 +1025,7 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
       if (settings.mode === 'exam' && name.length < 2) {
         const field = $('studentName').closest('.field');
         field.classList.add('err');
-        $('nameNote').textContent = 'Enter your name to start an Exam mode test. It is used for the leaderboard.';
+        $('nameNote').textContent = 'Enter your name to start an Exam mode test.';
         $('studentName').focus();
         field.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
@@ -1358,11 +1365,12 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
     function renderLeaderboard() {
       const c = curCourse();
       $('lbTitle').textContent = `${c.code} leaderboard`;
+      if (!LEADERBOARD_ON) { $('lbList').innerHTML = '<div class="soon-text">The leaderboard is coming soon. Keep practising!</div>'; return; }
       fillLeaderboard($('lbList'), c, 10, 0);
     }
     function setupPublish() {
       const card = $('publishCard');
-      if (!S.canPublish || S.mode !== 'exam') { card.classList.add('hidden'); return; }
+      if (!LEADERBOARD_ON || !S.canPublish || S.mode !== 'exam') { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
       $('pubTitle').textContent = 'Publish your score on the leaderboard?';
       $('pubCopy').textContent = `${scoreOf()}/${S.items.length} in ${fmtTime(S.used)}. Your name and score will be added to the ${S.course.code} leaderboard.`;
@@ -1372,7 +1380,7 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
       $('lbName').value = candidate;
     }
     function publishScore() {
-      if (!S || !S.canPublish || S.mode !== 'exam' || S.published) return;
+      if (!LEADERBOARD_ON || !S || !S.canPublish || S.mode !== 'exam' || S.published) return;
       const name = cleanName($('lbName').value);
       if (!name) { $('lbMsg').textContent = 'Enter a name to publish your score.'; return; }
       const entry = { name, score: scoreOf(), total: S.items.length, used: S.used, mode: S.mode, t: Date.now() };
@@ -1408,6 +1416,15 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
     function renderTicker() {
       const track = $('tickerTrack');
       track.innerHTML = '';
+      if (!LEADERBOARD_ON) {
+        const span = document.createElement('span');
+        span.className = 'tick-item';
+        span.textContent = 'Leaderboard coming soon';
+        track.appendChild(span);
+        track.style.animation = 'none';
+        $('ticker').classList.toggle('hidden', view === 'test' || view === 'admin');
+        return;
+      }
       const items = buildTickerItems();
       if (!items.length) { $('ticker').classList.add('hidden'); return; }
       for (let round = 0; round < 2; round++) {
