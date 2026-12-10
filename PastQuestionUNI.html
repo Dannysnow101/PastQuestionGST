@@ -1,0 +1,1602 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="author" content="Danny Snow">
+  <title>GST Practice CBT · DANNY SNOW</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --panel: #111c2e;
+      --border: #293951;
+      --text: #f4f7fb;
+      --muted: #a8b5c8;
+      --accent: #59d6c5;
+      --danger: #ff7777;
+      --good: #69d59a;
+      --amber: #e5a34d;
+      --shadow: 0 16px 44px rgba(0,0,0,.24);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 13px 10px 28px;
+      background: radial-gradient(1000px 520px at 50% -180px, #203451 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    .app { width: min(780px, 100%); margin: 0 auto; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin: 4px 0 16px; }
+    .brand { display:flex; align-items:center; gap:11px; min-width:0; }
+    .mark { flex:0 0 42px; width:42px; height:42px; border-radius:13px; display:grid; place-items:center; background:linear-gradient(145deg,#65e3d1,#298e91); color:#06252a; font-weight:900; font-size:13px; letter-spacing:-.5px; }
+    .brand-title { font-weight:800; font-size:15px; letter-spacing:.2px; }
+    .brand-sub { color:var(--muted); font-size:12px; }
+    .offline { color:#b7c6d8; border:1px solid var(--border); border-radius:99px; padding:6px 10px; font-size:11px; white-space:nowrap; }
+    .panel { background:linear-gradient(160deg,rgba(24,38,59,.98),rgba(15,25,41,.98)); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); overflow:hidden; }
+    .intro { padding:21px 17px; }
+    .eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:1.5px; font-size:11px; font-weight:800; }
+    h1 { font-size:clamp(26px,6vw,38px); line-height:1.12; margin:9px 0 10px; letter-spacing:-1px; }
+    h2 { font-size:20px; margin:8px 0 6px; }
+    .lead { color:var(--muted); margin:0; max-width:590px; }
+
+    .course-grid { display:grid; gap:10px; margin:22px 0 4px; }
+    .course { display:block; width:100%; text-align:left; padding:14px; border:1px solid var(--border); border-radius:16px; background:#101c2d; color:var(--text); position:relative; }
+    .course:hover:not(:disabled) { border-color:#547184; background:#14253a; }
+    .course.active { border-color:var(--accent); background:rgba(54,155,151,.16); box-shadow:inset 0 0 0 1px rgba(89,214,197,.15); }
+    .course:disabled { opacity:.55; cursor:not-allowed; }
+    .course-code { font-weight:850; font-size:17px; letter-spacing:.3px; }
+    .course-title { color:#c9d6e6; font-size:13px; margin-top:1px; }
+    .course-meta { color:var(--muted); font-size:12px; margin-top:7px; }
+    .badge { position:absolute; top:12px; right:12px; font-size:10px; font-weight:850; letter-spacing:.8px; text-transform:uppercase; padding:4px 8px; border-radius:99px; background:#3a2d17; color:#ffd27b; border:1px solid #806332; }
+
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:20px 0; }
+    .stat { padding:12px 9px; background:rgba(255,255,255,.035); border:1px solid var(--border); border-radius:15px; }
+    .stat strong { display:block; font-size:22px; line-height:1.1; }
+    .stat span { color:var(--muted); font-size:12px; }
+    .field { margin:16px 0 8px; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 8px; }
+    .row2 .field { margin:0; }
+    label { display:block; color:#d7e0ec; font-size:13px; font-weight:650; margin-bottom:7px; }
+    input[type="text"], input[type="number"], select, textarea { width:100%; min-height:48px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:#0c1727; color:var(--text); font:inherit; outline:none; }
+    textarea { min-height:210px; resize:vertical; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; line-height:1.45; }
+    input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(89,214,197,.12); }
+    .note { font-size:12px; color:var(--muted); margin-top:7px; }
+    .field.err input { border-color:var(--danger); box-shadow:0 0 0 3px rgba(255,119,119,.14); }
+    .field.err .note { color:#ff9d9d; }
+    .seg { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:5px; border:1px solid var(--border); border-radius:14px; background:#0c1727; }
+    .seg button { min-height:42px; border-radius:10px; background:transparent; color:#c9d6e6; font-weight:750; }
+    .seg button.on { background:linear-gradient(110deg,#71e7d3,#47c6b7); color:#062a2a; }
+    .rules { display:grid; gap:9px; margin:20px 0 22px; color:#d1dceb; font-size:14px; }
+    .rules div { display:flex; align-items:flex-start; gap:9px; }
+    .tick { color:var(--accent); font-weight:900; }
+
+    button { border:0; font:inherit; cursor:pointer; transition:transform .12s ease, filter .12s ease, background .12s ease; }
+    button:active:not(:disabled) { transform:scale(.985); }
+    button:focus-visible, a:focus-visible { outline:3px solid rgba(89,214,197,.55); outline-offset:3px; }
+    .primary { width:100%; min-height:53px; border-radius:14px; color:#062a2a; background:linear-gradient(110deg,#71e7d3,#47c6b7); font-weight:850; font-size:16px; }
+    .primary:hover:not(:disabled) { filter:brightness(1.05); }
+    .primary:disabled { opacity:.4; cursor:not-allowed; }
+    .secondary { padding:11px 16px; min-height:44px; border:1px solid var(--border); border-radius:12px; background:#18273b; color:#edf4fc; font-weight:700; }
+    .secondary:disabled { opacity:.38; cursor:not-allowed; }
+    .submit { background:var(--amber); color:#281906; border:0; }
+    .linkbtn { background:none; color:var(--muted); font-size:12px; text-decoration:underline; padding:8px 4px; }
+    .linkbtn:disabled { cursor:not-allowed; text-decoration:none; opacity:.6; }
+    .pro { margin-left:6px; padding:2px 7px; border-radius:99px; background:#3a2d17; color:#ffd27b; border:1px solid #806332; font-size:9px; font-weight:850; letter-spacing:.8px; }
+
+    .hist-wrap { margin-top:24px; padding-top:16px; border-top:1px solid var(--border); }
+    .hist-head { display:flex; justify-content:space-between; font-size:13px; font-weight:750; color:#d7e0ec; }
+    .hist-head span:last-child { color:var(--muted); font-weight:500; font-size:12px; }
+    .history { display:flex; align-items:flex-end; gap:6px; height:92px; margin-top:12px; }
+    .bar { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; min-width:0; }
+    .bar i { display:block; width:100%; max-width:34px; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,#59d6c5,#2a8f89); min-height:3px; }
+    .bar.low i { background:linear-gradient(180deg,#f1b863,#b97b2a); }
+    .bar b { font-size:10px; color:var(--muted); margin-bottom:3px; font-weight:700; }
+    .hist-empty { color:var(--muted); font-size:12px; align-self:center; }
+
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px; border-bottom:1px solid var(--border); background:rgba(255,255,255,.018); }
+    .test-heading { font-weight:800; font-size:15px; }
+    .test-sub { color:var(--muted); font-size:12px; }
+    .top-right { display:flex; align-items:center; gap:8px; }
+    .quit { background:none; color:var(--muted); font-size:12px; text-decoration:underline; padding:6px 2px; }
+    .timer { padding:8px 12px; border-radius:12px; border:1px solid var(--border); background:#0b1728; font-weight:850; font-variant-numeric:tabular-nums; min-width:82px; text-align:center; }
+    .timer.warn { color:#ffd27b; border-color:#806332; background:#342a1c; }
+    .timer.danger { color:#ff8d8d; border-color:#824343; background:#351f25; }
+    .test-body { padding:16px 14px; }
+    .progress-row { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:12px; margin-bottom:9px; }
+    .progress-track { height:7px; border-radius:99px; overflow:hidden; background:#26354a; margin-bottom:18px; }
+    .progress-fill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#42bfb4,#83e6d0); transition:width .2s ease; }
+    .q-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:34px; }
+    .q-head-right { display:flex; align-items:center; gap:7px; }
+    .question-count { color:var(--accent); font-size:12px; font-weight:850; letter-spacing:1px; text-transform:uppercase; }
+    .streak { font-size:12px; font-weight:800; padding:5px 10px; border-radius:99px; background:#2b2416; color:#ffd27b; border:1px solid #6b5527; }
+    .streak.pop { animation:pop .5s ease; }
+    @keyframes pop { 0% { transform:scale(1); } 40% { transform:scale(1.28) rotate(-3deg); } 100% { transform:scale(1); } }
+    .flag-btn { padding:5px 10px; min-height:30px; border-radius:99px; border:1px solid var(--border); background:#18273b; color:#c9d6e6; font-size:12px; font-weight:700; }
+    .flag-btn.on { background:#3a2d17; border-color:#806332; color:#ffd27b; }
+    .question { font-size:clamp(19px,4.6vw,24px); line-height:1.35; font-weight:750; margin:8px 0 18px; letter-spacing:-.35px; }
+    .options { display:grid; gap:10px; }
+    .option { display:flex; align-items:flex-start; gap:12px; width:100%; padding:13px 14px; min-height:56px; border:1px solid var(--border); border-radius:14px; background:#101c2d; color:#eaf0f8; text-align:left; }
+    .option:hover:not(:disabled) { border-color:#547184; background:#14253a; }
+    .option:disabled { cursor:default; }
+    .option.selected { border-color:var(--accent); background:rgba(54,155,151,.16); box-shadow:inset 0 0 0 1px rgba(89,214,197,.15); }
+    .option.right { border-color:var(--good); background:rgba(105,213,154,.14); }
+    .option.wrong { border-color:var(--danger); background:rgba(255,119,119,.12); }
+    .letter { flex:0 0 29px; width:29px; height:29px; display:grid; place-items:center; border-radius:9px; background:#26364b; color:#d9e5f2; font-size:12px; font-weight:850; }
+    .selected .letter { background:var(--accent); color:#05282b; }
+    .right .letter { background:var(--good); color:#06260f; }
+    .wrong .letter { background:var(--danger); color:#2b0a0a; }
+    .option-text { padding-top:2px; font-size:14px; }
+    .feedback { margin-top:14px; padding:12px 14px; border-radius:14px; border:1px solid var(--border); font-size:13px; }
+    .feedback strong { display:block; margin-bottom:3px; font-size:14px; }
+    .feedback.good { border-color:#2d7a52; background:rgba(105,213,154,.08); }
+    .feedback.bad { border-color:#8a4545; background:rgba(255,119,119,.08); }
+    .feedback span { color:#c4d2e1; }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:22px; }
+    .nav .secondary { padding:10px 12px; }
+    .palette { display:flex; flex-wrap:wrap; gap:7px; padding:0 14px 16px; }
+    .dot { position:relative; width:32px; height:32px; border-radius:9px; background:#1b2a40; color:#b9c8da; border:1px solid var(--border); font-size:11px; font-weight:750; }
+    .dot.answered { background:#17433f; border-color:#287a70; color:#aaf0df; }
+    .dot.right { background:#173d2a; border-color:#2d7a52; color:#b4f0cc; }
+    .dot.wrong { background:#3d1c22; border-color:#8a4545; color:#ffc2c2; }
+    .dot.current { outline:2px solid var(--accent); outline-offset:2px; }
+    .dot.flagged::after { content:""; position:absolute; top:-3px; right:-3px; width:10px; height:10px; border-radius:50%; background:var(--amber); border:2px solid #0f1929; }
+    .legend { padding:0 14px 16px; color:var(--muted); font-size:11px; }
+
+    .result-head { text-align:center; padding:27px 22px 20px; }
+    .score-circle { width:142px; height:142px; margin:19px auto 12px; border-radius:50%; border:9px solid #245e59; background:radial-gradient(circle at 50% 30%,#193f42,#102531); display:grid; place-content:center; }
+    .score-big { font-size:38px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
+    .score-small { color:#b5c9d5; font-size:12px; margin-top:5px; }
+    .result-title { font-size:23px; font-weight:850; margin:5px 0; }
+    .result-copy { color:var(--muted); margin:0; font-size:13px; }
+    .result-actions { display:flex; flex-wrap:wrap; gap:9px; padding:0 14px 20px; }
+    .result-actions button { flex:1 1 150px; width:auto; }
+    .review-title { padding:19px 14px 6px; border-top:1px solid var(--border); font-size:17px; font-weight:850; }
+    .review { padding:12px 14px 20px; display:grid; gap:11px; }
+    .review-item { padding:14px; border:1px solid var(--border); border-radius:14px; background:#101c2d; }
+    .review-item.correct { border-left:4px solid var(--good); }
+    .review-item.incorrect { border-left:4px solid var(--danger); }
+    .review-q { font-weight:750; margin-bottom:9px; font-size:14px; }
+    .review-line { color:var(--muted); font-size:13px; margin:4px 0; }
+    .explanation { margin-top:8px; color:#c4d2e1; font-size:12px; }
+
+    .admin-msg { margin-top:12px; padding:11px 13px; border-radius:12px; font-size:13px; white-space:pre-wrap; border:1px solid var(--border); }
+    .admin-msg.ok { border-color:#2d7a52; background:rgba(105,213,154,.08); }
+    .admin-msg.err { border-color:#8a4545; background:rgba(255,119,119,.08); }
+    .btn-row { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .btn-row button { flex:1 1 150px; }
+    pre.sample { margin:10px 0 0; padding:12px; border-radius:12px; background:#0c1727; border:1px solid var(--border); font-size:12px; color:#c9d6e6; overflow-x:auto; }
+
+    .ticker { display:flex; align-items:stretch; margin:0 0 14px; border:1px solid var(--border); border-radius:14px; background:rgba(11,23,40,.85); overflow:hidden; }
+    .ticker-label { flex:0 0 auto; display:flex; align-items:center; gap:7px; padding:0 12px; background:#163e42; color:#aaf0df; font-size:11px; font-weight:850; letter-spacing:1.2px; }
+    .ticker-label i { width:7px; height:7px; border-radius:50%; background:var(--accent); animation:blink 1.4s ease-in-out infinite; }
+    .ticker-view { flex:1; overflow:hidden; min-width:0; }
+    .ticker-track { display:flex; width:max-content; padding:9px 0; animation:tick 80s linear infinite; }
+    .ticker:hover .ticker-track { animation-play-state:paused; }
+    .tick-item { white-space:nowrap; padding:0 22px; font-size:13px; color:#c9d6e6; }
+    .tick-item b { color:#fff; font-weight:750; }
+    .tick-item em { font-style:normal; color:var(--accent); font-weight:850; }
+    .tick-item.me em { color:var(--amber); }
+    .tick-item::after { content:"•"; margin-left:22px; color:#4a5f7a; }
+    @keyframes tick { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+    @keyframes blink { 50% { opacity:.25; } }
+    .time-track { height:5px; background:#26354a; }
+    .time-fill { height:100%; width:100%; background:linear-gradient(90deg,#42bfb4,#83e6d0); transition:width .25s linear; }
+    .time-fill.warn { background:#f1b863; }
+    .time-fill.danger { background:var(--danger); }
+    .publish { margin:0 14px 18px; padding:16px; border:1px solid #2d7a52; border-radius:16px; background:rgba(105,213,154,.07); text-align:left; }
+    .publish-title { font-weight:850; font-size:16px; }
+    .publish p { margin:4px 0 12px; color:var(--muted); font-size:13px; }
+    .btn-row .primary { width:auto; }
+    .lb { display:grid; gap:6px; margin-top:12px; }
+    .lb-row { display:grid; grid-template-columns:28px 1fr auto auto; gap:10px; align-items:center; padding:9px 12px; border-radius:12px; background:#101c2d; border:1px solid var(--border); font-size:13px; }
+    .lb-row.me { border-color:var(--accent); background:rgba(54,155,151,.14); }
+    .lb-rank { font-weight:850; color:var(--accent); }
+    .lb-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:650; }
+    .lb-tag { font-size:10px; color:var(--muted); margin-left:6px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; }
+    .lb-score { font-weight:850; font-variant-numeric:tabular-nums; }
+    .lb-time { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+    .lb-empty { color:var(--muted); font-size:12px; padding:6px 2px; }
+    .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:30; max-width:90vw; padding:10px 16px; border-radius:12px; background:#1d2f47; border:1px solid var(--border); font-size:13px; box-shadow:var(--shadow); }
+    .confetti { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:20; }
+    .hidden { display:none !important; }
+    footer { text-align:center; color:#74849a; font-size:11px; padding:15px 8px 0; }
+    footer strong { color:#dfe7f1; font-weight:900; letter-spacing:.4px; }
+    .brand-sub strong { color:var(--text); font-weight:900; letter-spacing:.4px; }
+    .summary { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
+    .chip { padding:6px 12px; border-radius:99px; font-size:13px; font-weight:800; border:1px solid var(--border); }
+    .chip.ok { color:#b4f0cc; border-color:#2d7a52; background:rgba(105,213,154,.1); }
+    .chip.bad { color:#ffc2c2; border-color:#8a4545; background:rgba(255,119,119,.1); }
+    .chip.skip { color:#c9d6e6; background:#18273b; }
+    .review-tabs { display:flex; gap:6px; padding:0 14px; }
+    .review-tabs button { flex:1; min-height:40px; border-radius:10px; border:1px solid var(--border); background:#101c2d; color:#c9d6e6; font-weight:750; font-size:13px; }
+    .review-tabs button.on { background:linear-gradient(110deg,#71e7d3,#47c6b7); color:#062a2a; border-color:transparent; }
+    .review-status { font-size:11px; font-weight:850; letter-spacing:.6px; margin-bottom:6px; }
+    .correct .review-status { color:var(--good); }
+    .incorrect .review-status { color:var(--danger); }
+    .ans { padding:9px 11px; border-radius:10px; font-size:13px; margin-top:7px; border:1px solid var(--border); }
+    .ans small { display:block; font-size:11px; font-weight:750; color:var(--muted); margin-bottom:2px; }
+    .ans.mine-wrong { border-color:#8a4545; background:rgba(255,119,119,.08); color:#ffd0d0; text-decoration:line-through; text-decoration-color:rgba(255,119,119,.6); }
+    .ans.mine-wrong small { text-decoration:none; display:block; }
+    .ans.right-one { border-color:#2d7a52; background:rgba(105,213,154,.1); color:#d6f7e3; font-weight:750; }
+    .ans.none { color:var(--muted); font-style:italic; }
+    .modal-back { position:fixed; inset:0; z-index:40; display:grid; place-items:center; padding:16px; background:rgba(4,9,18,.72); }
+    .modal { width:min(380px,100%); padding:20px; border-radius:18px; border:1px solid var(--border); background:#14233a; box-shadow:var(--shadow); }
+    .modal p { margin:0 0 16px; font-size:15px; }
+    .modal .btn-row button { flex:1 1 120px; }
+
+    @media (min-width:600px) {
+      body { padding:26px 16px 44px; }
+      .intro { padding:28px; }
+      .course-grid { grid-template-columns:repeat(3,1fr); }
+      .stat strong { font-size:25px; }
+      .stats { gap:10px; }
+      .topbar { padding:17px 20px; }
+      .test-body { padding:22px 24px; }
+      .palette { padding:0 24px 22px; }
+      .legend { padding:0 24px 20px; }
+      .nav .secondary { padding:11px 18px; }
+      .result-actions { padding:0 24px 22px; }
+      .publish { margin:0 24px 22px; }
+      .review-title { padding:19px 24px 6px; }
+      .review { padding:12px 24px 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .streak.pop { animation:none; }
+      .ticker-track, .ticker-label i { animation:none; }
+      .ticker-view { overflow-x:auto; }
+      * { transition:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="mark">CBT</div>
+        <div>
+          <div class="brand-title">GST PRACTICE CBT</div>
+          <div class="brand-sub">CREATED BY <strong>DANNY SNOW</strong></div>
+        </div>
+      </div>
+      <div class="offline">WORKS OFFLINE</div>
+    </header>
+
+    <div id="ticker" class="ticker" aria-label="Top scores">
+      <div class="ticker-label"><i></i>TOP SCORES</div>
+      <div class="ticker-view"><div id="tickerTrack" class="ticker-track"></div></div>
+    </div>
+
+    <!-- INTRO / COURSE PICKER -->
+    <section id="intro" class="panel intro">
+      <div class="eyebrow">LASUED · Continuous Assessment Practice</div>
+      <h1>Pick a course. Test yourself.</h1>
+      <p class="lead">Every test is 20 questions in 10 minutes, freshly shuffled each time. Choose a course to begin.</p>
+
+      <div id="courseGrid" class="course-grid"></div>
+
+      <div class="stats">
+        <div class="stat"><strong id="statQ">20</strong><span>Questions</span></div>
+        <div class="stat"><strong id="statT">20 min</strong><span>Time limit</span></div>
+        <div class="stat"><strong id="statM">20</strong><span>Total marks</span></div>
+      </div>
+
+      <div class="field">
+        <label for="studentName" id="nameLabel">Your name</label>
+        <input id="studentName" type="text" maxlength="24" placeholder="Enter your name" autocomplete="off">
+        <div class="note" id="nameNote"></div>
+      </div>
+
+      <div class="field">
+        <label>Mode</label>
+        <div class="seg" role="group" aria-label="Test mode">
+          <button type="button" id="modeExam" data-mode="exam">Exam mode</button>
+          <button type="button" id="modeStudy" data-mode="study">Study mode</button>
+        </div>
+        <div class="note" id="modeNote"></div>
+      </div>
+
+      <div class="rules">
+        <div><span class="tick">✓</span><span>Each question carries 1 mark. Choose A, B, C or D. Keys A to D, the arrow keys and Enter work on a keyboard.</span></div>
+        <div><span class="tick">✓</span><span>Flag any question you want to come back to. Flagged questions show an amber dot.</span></div>
+        <div><span class="tick">✓</span><span>You get 10 minutes for 20 questions. The test submits automatically when the timer reaches zero.</span></div>
+      </div>
+
+      <button id="startBtn" class="primary">START TEST</button>
+
+      <div class="hist-wrap">
+        <div class="hist-head"><span id="lbTitle">Leaderboard</span><span>on this device</span></div>
+        <div id="lbList" class="lb"></div>
+      </div>
+
+      <div class="hist-wrap">
+        <div class="hist-head"><span id="histTitle">Recent scores</span><span id="histNote"></span></div>
+        <div id="history" class="history" aria-label="Last 10 scores"></div>
+        <button id="resetSeen" class="linkbtn locked" type="button" disabled aria-disabled="true" title="Premium feature">🔒 Reset question history <span class="pro">PREMIUM</span></button>
+      </div>
+    </section>
+
+    <!-- TEST -->
+    <section id="test" class="panel hidden" aria-live="polite">
+      <div class="topbar">
+        <div>
+          <div class="test-heading" id="testHeading">Practice CBT</div>
+          <div class="test-sub" id="candidateLabel">Candidate</div>
+        </div>
+        <div class="top-right">
+          <button id="quitBtn" class="quit" type="button">Quit</button>
+          <div id="timer" class="timer" aria-label="Time remaining">00:00</div>
+        </div>
+      </div>
+      <div class="time-track" aria-hidden="true"><div id="timeFill" class="time-fill"></div></div>
+      <div class="test-body">
+        <div class="progress-row"><span id="progressText">Question 1 of 1</span><span id="answeredText">0 answered</span></div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <div class="q-head">
+          <div id="questionCount" class="question-count">QUESTION 01</div>
+          <div class="q-head-right">
+            <span id="streak" class="streak hidden"></span>
+            <button id="flagBtn" class="flag-btn" type="button">Flag</button>
+          </div>
+        </div>
+        <div id="questionText" class="question"></div>
+        <div id="options" class="options"></div>
+        <div id="feedback" class="feedback hidden"></div>
+        <div class="nav">
+          <button id="prevBtn" class="secondary" type="button">← Previous</button>
+          <button id="nextBtn" class="secondary" type="button">Next →</button>
+          <button id="submitBtn" class="secondary submit" type="button">Submit test</button>
+        </div>
+      </div>
+      <div id="palette" class="palette" aria-label="Question navigation"></div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="results" class="panel hidden">
+      <div class="result-head">
+        <div class="eyebrow" id="resultEyebrow">Test submitted</div>
+        <div class="score-circle"><div class="score-big" id="scoreBig">0/0</div><div class="score-small">YOUR SCORE</div></div>
+        <div id="resultTitle" class="result-title">Keep practising.</div>
+        <p id="resultCopy" class="result-copy"></p>
+        <div id="summary" class="summary"></div>
+      </div>
+      <div class="review-title">Review your answers</div>
+      <div id="reviewTabs" class="review-tabs">
+        <button type="button" id="tabMissed" class="on">Failed</button>
+        <button type="button" id="tabAll">All questions</button>
+      </div>
+      <div id="review" class="review"></div>
+      <div id="publishCard" class="publish hidden">
+        <div class="publish-title" id="pubTitle">Publish your score on the leaderboard?</div>
+        <p id="pubCopy">Your name and score will be added to the leaderboard.</p>
+        <div id="pubAsk">
+          <input id="lbName" type="text" maxlength="24" placeholder="Name to show on the leaderboard" autocomplete="off" aria-label="Leaderboard name">
+          <div id="lbMsg" class="note"></div>
+          <div class="btn-row">
+            <button id="lbYes" class="primary" type="button">Yes, publish my score</button>
+            <button id="lbNo" class="secondary" type="button">No thanks</button>
+          </div>
+        </div>
+        <div id="pubList" class="lb"></div>
+      </div>
+      <div class="result-actions">
+        <button id="againBtn" class="primary" type="button">Try again (new questions)</button>
+        <button id="missedBtn" class="secondary" type="button">Retry only my missed questions</button>
+        <button id="copyBtn" class="secondary" type="button">Copy result</button>
+        <button id="homeBtn" class="secondary" type="button">Back to courses</button>
+      </div>
+    </section>
+
+    <!-- ADMIN (open the page with #admin at the end of the link) -->
+    <section id="admin" class="panel intro hidden">
+      <div class="eyebrow">Publisher tools</div>
+      <h2>Add questions</h2>
+      <p class="lead">Paste questions, check them, then copy the code for a course and paste it over that course's bank in the HTML file before you push to Netlify. Drafts only live on this device until then.</p>
+
+      <div class="field">
+        <label for="adminCourse">Course</label>
+        <select id="adminCourse"></select>
+        <div class="note" id="adminInfo"></div>
+      </div>
+      <div class="field">
+        <label for="adminText">Questions (plain text or JSON)</label>
+        <textarea id="adminText" spellcheck="false" placeholder="Q: Who is the author?&#10;A) Option one&#10;B) Option two&#10;C) Option three&#10;D) Option four&#10;Answer: B&#10;Explain: Why B is right.&#10;&#10;Q: Next question..."></textarea>
+        <pre class="sample">Q: Which year was the NUT established?
+A) 1931
+B) 1978
+C) 1993
+D) 2004
+Answer: A
+Explain: The lecture note gives 1931.
+
+(leave one blank line between questions)
+
+JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</pre>
+      </div>
+      <div class="btn-row">
+        <button id="adminAdd" class="primary" type="button" style="flex:1 1 100%">Check and add to drafts</button>
+        <button id="adminCopy" class="secondary" type="button">Copy course code</button>
+        <button id="adminClear" class="secondary" type="button">Clear drafts</button>
+        <button id="adminClearLb" class="secondary" type="button">Clear leaderboard</button>
+        <button id="adminBack" class="secondary" type="button">Back to app</button>
+      </div>
+      <div id="adminMsg" class="admin-msg hidden"></div>
+    </section>
+
+    <div id="confirmBox" class="modal-back hidden" role="dialog" aria-modal="true" aria-labelledby="confirmText">
+      <div class="modal">
+        <p id="confirmText"></p>
+        <div class="btn-row">
+          <button id="confirmYes" class="primary" type="button">Yes</button>
+          <button id="confirmNo" class="secondary" type="button">Go back</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>CREATED BY <strong>DANNY SNOW</strong> · Practice material, not an official LASUED examination</footer>
+  </main>
+
+  <script>
+    'use strict';
+
+    /* =====================================================================
+       QUESTION BANKS
+       Add or edit questions here, then push to Netlify.
+       Format: { q: 'Question', o: ['A','B','C','D'], a: 0, e: 'Short explanation' }
+       "a" is the index of the right option: 0 = A, 1 = B, 2 = C, 3 = D.
+       The #admin page can generate this code for you from pasted questions.
+       ===================================================================== */
+
+    /* ---------- GST 114: Valuing the Teaching Profession ---------- */
+    const BANK_114 = [
+      { q: "Education is central to human existence because it occupies an important position in which areas?", o: ["Individual and national development", "Political campaigns and entertainment", "Trade and transportation only", "Religious ceremonies only"], a: 0, e: "" },
+      { q: "According to the GST 114 notes, education helps an individual develop in which dimensions?", o: ["Physically and financially only", "Physically, mentally, morally, spiritually and emotionally", "Politically, economically and technologically only", "Socially and physically only"], a: 1, e: "" },
+      { q: "Education helps individuals become useful to themselves and to what?", o: ["Only their families", "Only their employers", "The society in which they live", "Foreign countries"], a: 2, e: "" },
+      { q: "According to the notes, when does the process of education begin and end?", o: ["At primary school and at graduation", "At birth and in the grave", "At adolescence and retirement", "At university and at employment"], a: 1, e: "" },
+      { q: "Who described education as a social process and a process of living, not preparation for future living?", o: ["Aristotle", "John Dewey", "Ransome O. Kuti", "John Locke"], a: 1, e: "" },
+      { q: "According to Aristotle, education is the process of creating what?", o: ["A sound mind in a sound body", "A wealthy mind in a wealthy body", "A strong body without knowledge", "A disciplined society without individuals"], a: 0, e: "" },
+      { q: "The notes describe education as what?", o: ["A means to an end only", "An end, not a means to an end", "A process limited to childhood", "A process that occurs only in schools"], a: 1, e: "" },
+      { q: "In the GST 114 notes, teaching is used to mean which process?", o: ["Teaching-learning process", "Administrative process", "Examination process", "Recruitment process"], a: 0, e: "" },
+      { q: "The teaching-learning process involves interaction between whom?", o: ["The principal and parents", "The teacher and learner(s)", "The government and community", "The school and local government"], a: 1, e: "" },
+      { q: "When is teaching regarded as effective according to the notes?", o: ["When the teacher speaks throughout the lesson", "When learners copy all the notes", "When there is a relative change in learners’ behaviour", "When learners remain silent"], a: 2, e: "" },
+      { q: "Teaching is described in the notes as an art and science of instilling fear of God through what?", o: ["Punishment and strict control", "Behaviour modification leading learners to acquire wisdom", "Memorisation without understanding", "Competition among learners"], a: 1, e: "" },
+      { q: "Who is a teacher according to the notes?", o: ["A person employed only to supervise school buildings", "A person recognized and employed to help learners achieve educational goals", "A person who only prepares examination questions", "A person who works only outside the classroom"], a: 1, e: "" },
+      { q: "Which of the following is a role of the teacher?", o: ["Stimulating, guiding, directing and facilitating learners", "Preventing learners from asking questions", "Replacing all learning materials", "Avoiding interaction with learners"], a: 0, e: "" },
+      { q: "According to the notes, a teacher helps learners acquire which of the following?", o: ["Knowledge, skills, values and attitudes", "Only examination grades", "Only physical strength", "Political positions and wealth"], a: 0, e: "" },
+      { q: "Teachers are described as major instruments for achieving educational goals and what else?", o: ["National development", "Private business profits", "Foreign policy alone", "Sports competitions"], a: 0, e: "" },
+      { q: "The notes state that no nation can rise above the standard of its what?", o: ["Political parties", "Educational system", "Road network", "Traditional festivals"], a: 1, e: "" },
+      { q: "An authoritarian teacher is one who does what?", o: ["Allows students to participate in decision-making", "Does not listen to students’ opinions", "Allows students to do whatever they like", "Avoids giving instructions"], a: 1, e: "" },
+      { q: "Which teacher allows students to participate in decision-making?", o: ["Authoritarian teacher", "Democratic teacher", "Laissez-faire teacher", "Detached teacher"], a: 1, e: "" },
+      { q: "A teacher who allows students to do whatever they like is described as what?", o: ["Authoritarian", "Democratic", "Laissez-faire", "Cooperative"], a: 2, e: "" },
+      { q: "According to the nature-nurture discussion in the notes, teachers are usually what?", o: ["Born with all teaching skills", "Made through constant and deliberate effort", "Unable to improve their skills", "Determined only by family background"], a: 1, e: "" },
+      { q: "How do good teachers nurture their knowledge and skills?", o: ["Through constant and deliberate efforts", "By avoiding professional development", "Through natural ability alone", "By refusing to change their methods"], a: 0, e: "" },
+      { q: "Which of the following is identified as a quality of a good teacher?", o: ["Showing favouritism", "Being fair and just in reward and punishment", "Avoiding cooperation", "Being politically partisan"], a: 1, e: "" },
+      { q: "A good teacher should demonstrate respect and love for whom?", o: ["Only high-performing learners", "All learners", "Only colleagues", "Only school administrators"], a: 1, e: "" },
+      { q: "Which combination is listed as a quality of a good teacher?", o: ["Impatience and emotional instability", "Mastery of subject matter and teaching methods", "Favouritism and intolerance", "Poor communication and weak listening"], a: 1, e: "" },
+      { q: "According to the notes, a good teacher should be politically neutral and what?", o: ["Religiously intolerant", "Religiously tolerant", "Politically active in class", "Uninterested in learners"], a: 1, e: "" },
+      { q: "Which personal quality is included among the qualities of a good teacher?", o: ["Patience and emotional stability", "Anger and aggression", "Dishonesty", "Unapproachability"], a: 0, e: "" },
+      { q: "Which communication-related quality is identified as fundamental to a good teacher?", o: ["Strong communication skills", "Avoiding discussions", "Speaking without listening", "Using only written instructions"], a: 0, e: "" },
+      { q: "Effective listening skills are listed in the notes as what?", o: ["An unnecessary teaching skill", "A fundamental quality of a good teacher", "A quality required only of learners", "A substitute for subject knowledge"], a: 1, e: "" },
+      { q: "A good teacher should be able to work effectively in what kind of environment?", o: ["A fixed environment only", "A changing environment", "An environment without learners", "An environment without colleagues"], a: 1, e: "" },
+      { q: "Which of the following is an additional quality expected of a good teacher?", o: ["Refusing to share best practices", "Openness to sharing best practices", "Avoiding self-development", "Discouraging learner engagement"], a: 1, e: "" },
+      { q: "The notes encourage teachers to engage in self-development for better delivery and to remain what?", o: ["Lifetime learners", "Permanent beginners", "Independent of new knowledge", "Focused only on examinations"], a: 0, e: "" },
+      { q: "Teacher preparation is described in the notes as what kind of process?", o: ["A one-day activity", "A long process requiring step-by-step and stage-to-stage procedures", "An activity that begins after retirement", "A process involving examinations only"], a: 1, e: "" },
+      { q: "Microteaching involves interaction between whom?", o: ["Teacher-trainer and teacher-trainee", "Principal and parent", "Two school administrators", "Government and community"], a: 0, e: "" },
+      { q: "Microteaching is part of the requirements for students undergoing which programme?", o: ["Education programme", "Engineering programme only", "Business administration only", "Medical residency only"], a: 0, e: "" },
+      { q: "Where is microteaching usually conducted according to the notes?", o: ["In a teaching laboratory", "In a market", "In a court", "In a town hall"], a: 0, e: "" },
+      { q: "What is one major purpose of microteaching?", o: ["To replace the entire teacher education programme", "To minimize the risk of serious mistakes during teaching practice", "To remove the need for classroom observation", "To provide automatic professional registration"], a: 1, e: "" },
+      { q: "Microteaching is intended to build the confidence of student-teachers before what?", o: ["Beginning real teaching practice", "Taking university admission examinations", "Becoming school principals", "Leaving the education programme"], a: 0, e: "" },
+      { q: "How long does a microteaching exercise usually last?", o: ["One to two hours", "Ten to fifteen minutes", "Six weeks", "Twelve weeks"], a: 1, e: "" },
+      { q: "According to the notes, microteaching usually occurs how many times?", o: ["Every day", "Once", "Six times", "Every academic session"], a: 1, e: "" },
+      { q: "Teaching Practice is described as which component of teacher education?", o: ["The theoretical component only", "The practical and professional component", "An optional social activity", "A final written examination"], a: 1, e: "" },
+      { q: "How long are students expected to spend on Teaching Practice?", o: ["About two weeks", "About six months", "About twelve weeks", "About one academic year"], a: 2, e: "" },
+      { q: "During Teaching Practice, who regularly supervises the students?", o: ["Their lecturers", "Their classmates only", "Parents", "Local traders"], a: 0, e: "" },
+      { q: "What determines the number of supervisory visits during Teaching Practice?", o: ["The student’s age", "Institutional policy", "The school uniform", "The number of subjects offered"], a: 1, e: "" },
+      { q: "Teaching Practice provides student-teachers with an opportunity to do what?", o: ["Apply and develop practical professional skills", "Avoid classroom teaching", "Replace all theoretical courses", "Obtain a degree without assessment"], a: 0, e: "" },
+      { q: "In the notes, mentoring involves experienced teachers guiding whom?", o: ["A few less experienced teachers", "Only school principals", "Parents of learners", "Government officials"], a: 0, e: "" },
+      { q: "Mentoring is described as what type of approach?", o: ["A self-help in-service approach", "A punishment system", "A university admission process", "An external examination"], a: 0, e: "" },
+      { q: "Why do professional bodies and unions work in education according to the notes?", o: ["To protect teachers’ interests and welfare", "To replace all school administrators", "To control students’ private lives", "To abolish teacher training"], a: 0, e: "" },
+      { q: "In which year was the National Union of Teachers (NUT) established, according to the notes?", o: ["1921", "1931", "1978", "1993"], a: 1, e: "" },
+      { q: "What problem led to the creation of the NUT?", o: ["Shortage of school uniforms", "Arbitrary cuts in teachers’ salaries", "Lack of university hostels", "Introduction of microteaching"], a: 1, e: "" },
+      { q: "Who was the first president of the NUT according to the notes?", o: ["Ransome O. Kuti", "John Dewey", "Aristotle", "Frederick Lugard"], a: 0, e: "" },
+      { q: "According to the notes, membership of the NUT is automatic by virtue of what?", o: ["A teacher’s appointment", "A student’s examination result", "Payment of school fees", "Attendance at a seminar"], a: 0, e: "" },
+      { q: "Which of the following is a reason behind the creation of the NUT?", o: ["To study, promote and improve teachers’ conditions of service", "To prevent curriculum development", "To reduce the quality of education", "To discourage mutual understanding"], a: 0, e: "" },
+      { q: "The NUT has played roles in curriculum development and the organization of what?", o: ["Seminars", "Political rallies", "Commercial exhibitions", "Sports betting"], a: 0, e: "" },
+      { q: "In which year was the Teachers Registration Council of Nigeria (TRCN) established?", o: ["1931", "1978", "1993", "2004"], a: 2, e: "" },
+      { q: "Which of the following is a prominent action of the TRCN?", o: ["Launching campaigns for the registration of teachers", "Appointing all school principals", "Setting the salaries of every teacher", "Conducting university admission examinations"], a: 0, e: "" },
+      { q: "The TRCN organizes continuous training and what for teachers?", o: ["Professional development programmes", "Political campaigns", "Commercial activities", "Sports competitions"], a: 0, e: "" },
+      { q: "Under the teacher categories listed in the notes, which qualification is associated with Class A?", o: ["NCE or equivalent", "Bachelor’s degree in Education", "Master’s degree in Education", "Ph.D. in Education or Ph.D. in another field plus Education (PGDE)"], a: 3, e: "" },
+      { q: "Which qualification is associated with TRCN Class B?", o: ["Master’s degree in Education or another field plus PGDE", "NCE only", "Ph.D. only", "Bachelor’s degree without Education"], a: 0, e: "" },
+      { q: "Which qualification is associated with TRCN Class C?", o: ["NCE or equivalent", "Bachelor’s degree in Education or another field plus PGDE", "Ph.D. in any field", "Master’s degree only"], a: 1, e: "" },
+      { q: "Which qualification is associated with TRCN Class D?", o: ["Ph.D. in Education", "Master’s degree in Education", "Nigeria Certificate in Education (NCE) or equivalent", "Bachelor’s degree in Education"], a: 2, e: "" },
+      { q: "According to the notes, the minimum NCE requirement as the baseline for teaching in Nigeria began from when?", o: ["January 1993", "January 2002", "January 2007", "January 2015"], a: 2, e: "" },
+      { q: "The National Teachers’ Institute (NTI) was mandated by which Act and year?", o: ["Act No. 7 of 1978", "Act No. 4 of 1993", "Act No. 10 of 2004", "Act No. 2 of 1931"], a: 0, e: "" },
+      { q: "What was the NTI mandated to organize?", o: ["Programmes for upgrading and updating practising teachers at all levels", "All university admission exercises", "The appointment of state commissioners", "The payment of teachers’ salaries"], a: 0, e: "" },
+      { q: "Under the Millennium Development Goals (MDGs) project, the Federal Government directed the NTI to do what?", o: ["Retrain teachers in Nigeria", "Close teacher-training institutions", "Replace the NUT", "Stop professional development"], a: 0, e: "" },
+      { q: "Which of the following is one of the proficiency diploma courses introduced by the NTI?", o: ["Early Childhood Education (ECE)", "Civil Engineering", "Banking and Finance", "Public Administration"], a: 0, e: "" },
+      { q: "The NTI’s in-service training and re-training is intended to help pupils perceive learning as what?", o: ["An interesting and pleasant activity", "A punishment", "An activity based only on memorisation", "A process without inquiry"], a: 0, e: "" },
+      { q: "In what year did the NTI draw a five-year master plan on the professional development of teachers?", o: ["1993", "2002", "2004", "2007"], a: 1, e: "" },
+      { q: "Which period did the NTI five-year master plan cover?", o: ["1998–2002", "2000–2004", "2002–2006", "2007–2011"], a: 2, e: "" },
+      { q: "Which of the following subjects was included in the NTI training workshops on core subjects?", o: ["Primary Science", "Advanced Physics only", "Accounting only", "Agricultural Economics only"], a: 0, e: "" },
+      { q: "The NTI master plan included workshops on the improvisation and utilization of what?", o: ["Instructional materials", "School uniforms", "Sports equipment only", "Administrative vehicles"], a: 0, e: "" }
+    ];
+
+    /* ---------- GST 112: Nigerian history, culture and citizenship (50 questions) ---------- */
+    const BANK_112 = [
+      { q: "What year did Nigeria become an independent dominion within the British Commonwealth?", o: ["1957", "1960", "1963", "1966"], a: 1, e: "Nigeria became independent in 1960." },
+      { q: "Who suggested the name \"Nigeria\" in 1898?", o: ["Frederick Lugard", "Mary Flora Shaw", "Herbert Macaulay", "Nnamdi Azikiwe"], a: 1, e: "The name Nigeria was suggested by Mary Flora Shaw." },
+      { q: "Which ethnic group primarily occupies the Northern part of Nigeria and is known for cattle-rearing?", o: ["Yoruba", "Igbo", "Hausa", "Ijaw"], a: 2, e: "Per the answer key, the Hausa." },
+      { q: "In the Yoruba pre-colonial government, who was the paramount leader given the highest symbol of authority?", o: ["Emir", "Alafin", "Obong", "Eze"], a: 1, e: "The Alafin was the paramount ruler." },
+      { q: "The Igbo pre-colonial political structure is often described as what type of system?", o: ["Centralized monarchy", "Acephalous", "Feudal", "Theocratic"], a: 1, e: "Acephalous means without a single head or king." },
+      { q: "Who introduced the indirect rule policy in Nigeria?", o: ["Hugh Clifford", "Frederick Lugard", "Arthur Richards", "Herbert Macaulay"], a: 1, e: "Indirect rule was introduced by Frederick Lugard." },
+      { q: "In which region was the introduction of indirect rule a complete success due to no opposition?", o: ["East", "West", "North", "Lagos"], a: 2, e: "It worked best in the North." },
+      { q: "What was one reason for introducing indirect rule in Nigeria?", o: ["To spread Christianity", "For convenient administration", "To abolish traditional rulers", "To promote Western education"], a: 1, e: "It made administration convenient and cheap." },
+      { q: "When did the first military coup in Nigeria take place?", o: ["January 1966", "July 1966", "December 1983", "August 1985"], a: 0, e: "The first coup was in January 1966." },
+      { q: "Who became the Head of State after the first military coup in Nigeria?", o: ["Yakubu Gowon", "J.T.U. Aguiyi Ironsi", "Murtala Mohammed", "Olusegun Obasanjo"], a: 1, e: "Aguiyi Ironsi became Head of State." },
+      { q: "How many states did General Yakubu Gowon create in Nigeria?", o: ["3", "12", "19", "36"], a: 1, e: "Gowon created 12 states." },
+      { q: "What was the duration of the Nigerian Civil War?", o: ["1966–1967", "1967–1970", "1970–1973", "1975–1979"], a: 1, e: "The civil war ran from 1967 to 1970." },
+      { q: "Who led the Biafran secession during the Nigerian Civil War?", o: ["Gowon", "Ojukwu", "Awolowo", "Azikiwe"], a: 1, e: "Ojukwu led the Biafran secession." },
+      { q: "What posture ended the Nigerian Civil War?", o: ["Total surrender", "No victor, no vanquished", "Victory at all costs", "Divide and rule"], a: 1, e: "The war ended with a posture of no victor, no vanquished." },
+      { q: "Who annulled the June 12, 1993 elections in Nigeria?", o: ["Sani Abacha", "Ibrahim Babangida", "Muhammadu Buhari", "Ernest Shonekan"], a: 1, e: "Ibrahim Babangida annulled the June 12 election." },
+      { q: "What does national identity describe?", o: ["The name of a country", "Bond of unity among groups", "A country's legal system", "The right to vote"], a: 1, e: "National identity is the bond of unity among groups." },
+      { q: "Which national symbol represents peace in the Nigerian flag?", o: ["Green", "White", "Blue", "Gold"], a: 1, e: "White stands for peace." },
+      { q: "What does the black shield in the Nigerian Coat of Arms symbolize?", o: ["Military strength", "Rich agricultural land", "Religious devotion", "Foreign alliances"], a: 1, e: "The black shield stands for rich agricultural land." },
+      { q: "What is patriotism defined as in the context of Nigeria?", o: ["Loyalty to one ethnic group", "Selfless service to the country", "Obedience to foreign powers", "Love for personal wealth"], a: 1, e: "Patriotism is selfless service to the country." },
+      { q: "Which factor is essential for imbibing patriotism in Nigeria?", o: ["Strict border controls", "Good and articulate leadership", "Heavy taxation", "Foreign aid"], a: 1, e: "Good and articulate leadership helps build patriotism." },
+      { q: "What is one economic right of Nigerian citizens?", o: ["Right to vote", "Right to work", "Right to fair hearing", "Freedom of worship"], a: 1, e: "The right to work is an economic right." },
+      { q: "What is a duty of Nigerian citizens?", o: ["Pay bribes to officials", "Preserve and protect public property", "Avoid voting", "Boycott national events"], a: 1, e: "Citizens should preserve and protect public property." },
+      { q: "What threatened national unity in Nigeria according to the document?", o: ["Equal opportunity for all", "Unstable political climate", "Rapid urbanisation", "A high literacy rate"], a: 1, e: "An unstable political climate threatened unity." },
+      { q: "Which program was introduced by Shehu Shagari in 1979?", o: ["War Against Indiscipline", "Ethical Revolution", "Operation Feed the Nation", "Mass Mobilisation for Self-Reliance"], a: 1, e: "The Ethical Revolution was Shagari's programme." },
+      { q: "Who established War Against Indiscipline in 1984?", o: ["Buhari/Idiagbon", "Babangida/Aikhomu", "Gowon/Ejoor", "Obasanjo/Yar'Adua"], a: 0, e: "WAI was established by Buhari and Idiagbon." },
+      { q: "What is Nigerian culture constituted as?", o: ["A single language spoken nationwide", "Totality of achievements and values of various groups", "Laws made by the government", "Only traditional dress and food"], a: 1, e: "Nigerian culture is the totality of the achievements and values of its groups." },
+      { q: "What is a culture pattern?", o: ["A single isolated custom", "Cluster of related ways of behaviour", "A written law", "A type of traditional music"], a: 1, e: "A culture pattern is a cluster of related ways of behaviour." },
+      { q: "What is an assumption of patterns of culture?", o: ["Culture never changes", "Culture is a factor of historical experiences", "Culture is inherited biologically", "Culture is the same everywhere"], a: 1, e: "Culture is shaped by historical experiences." },
+      { q: "How are culture and development related?", o: ["Both are unrelated", "Both take place in human society and are susceptible to change", "Both are fixed and unchangeable", "Culture blocks all development"], a: 1, e: "Both occur in human society and can change." },
+      { q: "What is cultural diversity?", o: ["Uniformity of customs", "Variety of human societies and cultural backgrounds", "Dominance of one culture", "A single national language"], a: 1, e: "Cultural diversity is the variety of societies and backgrounds." },
+      { q: "Where did the Ebira groups migrate from?", o: ["Oyo Empire", "Kwararafa Kingdom", "Songhai Empire", "Mali Empire"], a: 1, e: "The Ebira migrated from the Kwararafa Kingdom." },
+      { q: "What is the traditional religion of the Ebira called?", o: ["Ogu", "Oro", "Ori", "Sango"], a: 2, e: "Per the answer key, Ori." },
+      { q: "Who was the mythical founder of the Jukun?", o: ["Tsoede", "Bayajida", "Saif", "Oranmiyan"], a: 2, e: "Per the answer key, Saif." },
+      { q: "What was the main preoccupation of the Jukun kingdom?", o: ["Fishing", "War", "Pottery", "Weaving"], a: 1, e: "Per the answer key, war." },
+      { q: "From where did most Fulani migrate to Nigeria?", o: ["Senegambia region", "Kanem-Borno", "Yorubaland", "Niger Delta"], a: 0, e: "Most Fulani came from the Senegambia region." },
+      { q: "What is the main occupation of the cattle Fulani?", o: ["Fishing", "Cattle rearing", "Weaving", "Blacksmithing"], a: 1, e: "The cattle Fulani rear cattle." },
+      { q: "Who was the mythical founder of the Nupe people?", o: ["Tsoede", "Saif", "Bayajida", "Oranmiyan"], a: 0, e: "Tsoede is the mythical founder of the Nupe." },
+      { q: "What was the capital of the Nupe kingdom?", o: ["Gbara", "Katsina", "Oyo", "Ife"], a: 0, e: "Per the answer key, Gbara." },
+      { q: "What is the kingship title of the Igala?", o: ["Atta", "Oba", "Emir", "Obong"], a: 0, e: "The Igala king is the Atta." },
+      { q: "Where is the cradle of Yoruba culture according to traditions?", o: ["Oyo", "Ile-Ife", "Abeokuta", "Ibadan"], a: 1, e: "Ile-Ife is regarded as the cradle of Yoruba culture." },
+      { q: "What is a common facial mark among the Yoruba?", o: ["Pele", "Ichi", "Tsagiya", "Uli"], a: 0, e: "Pele is a common Yoruba facial mark." },
+      { q: "What is the kingship title of the Efik?", o: ["Obong", "Atta", "Oba", "Emir"], a: 0, e: "The Efik king is the Obong." },
+      { q: "Who was the mythical founder of Kanem among the Kanuri?", o: ["Saif", "Tsoede", "Bayajida", "Oranmiyan"], a: 0, e: "Per the answer key, Saif." },
+      { q: "What was the sacred animal worshipped by the Kanuri before Islam?", o: ["Muni", "Eagle", "Horse", "Crocodile"], a: 0, e: "Per the answer key, Muni." },
+      { q: "Who was one of the heroes in Hausa states transformation?", o: ["Bayajida", "Tsoede", "Oranmiyan", "Saif"], a: 0, e: "Bayajida is a legendary hero of the Hausa states." },
+      { q: "What are the legitimate Hausa states called?", o: ["Hausa Bokwoi", "Banza Bokwoi", "Kasar Hausa", "Fulani Jihad states"], a: 0, e: "The legitimate Hausa states are the Hausa Bokwoi." },
+      { q: "Who founded the Benin Kingdom according to some traditions?", o: ["Osanobua", "Tsoede", "Bayajida", "Saif"], a: 0, e: "Per the answer key, Osanobua." },
+      { q: "What is the kingship title in Benin?", o: ["Oba", "Alafin", "Obong", "Emir"], a: 0, e: "The king of Benin is the Oba." },
+      { q: "What is the Edo famous for in arts?", o: ["Bronze production", "Adire cloth dyeing", "Leather weaving", "Ivory harp making"], a: 0, e: "The Edo are famous for bronze production." },
+      { q: "What festival is celebrated by the Edo to honour the Oba's powers?", o: ["Igue", "Osun-Osogbo", "Argungu", "Ofala"], a: 0, e: "The Igue festival honours the Oba's powers." }
+    ];
+
+    /* ---------- EDU 101 (100 questions) ---------- */
+    const BANK_EDU101 = [
+      { q: "Teaching is regarded as a noble profession because it", o: ["Produces wealth", "Shapes the total life of learners", "Is easy to practice", "Requires little training"], a: 1, e: "" },
+      { q: "The analogy of a bricklayer is used to describe teachers because teachers", o: ["Work with cement", "Decorate learners", "Lay the foundation of learners’ lives", "Build school structures"], a: 2, e: "" },
+      { q: "A profession is an occupation that mainly requires", o: ["Physical labour", "Inherited skills", "Specialized education and training", "Political appointment"], a: 2, e: "" },
+      { q: "Which of the following is NOT a profession?", o: ["Teaching", "Law", "Medicine", "Hawking"], a: 3, e: "" },
+      { q: "Hoyle (2001) defined profession as a process whereby occupations are", o: ["Politicized", "Monetized", "Publicly recognized based on criteria", "Abolished"], a: 2, e: "" },
+      { q: "One major aim of professionalization is to", o: ["Reduce training", "Establish standards of behaviour", "Encourage malpractice", "Remove ethics"], a: 1, e: "" },
+      { q: "Teaching as a profession emphasizes all EXCEPT", o: ["Commitment to excellence", "Democratic principles", "Worth and dignity of learners", "Disregard for morality"], a: 3, e: "" },
+      { q: "Teaching is best defined as", o: ["Transfer of money", "Exchange of ideas only", "Conscious effort to impart knowledge and skills", "Punishment of learners"], a: 2, e: "" },
+      { q: "According to Adesina (2005), teaching involves", o: ["Accidental learning", "Deliberate impartation of knowledge", "Trial and error", "Independent discovery only"], a: 1, e: "" },
+      { q: "The teaching profession is directly linked to national survival because it", o: ["Controls elections", "Shapes manpower quality", "Regulates population", "Builds infrastructure"], a: 1, e: "" },
+      { q: "Which of the following best describes teacher professionalism?", o: ["Casual attitude", "High moral standards", "Lack of ethics", "Informal training"], a: 1, e: "" },
+      { q: "Teachers are entrusted with great responsibility because", o: ["They handle examinations", "Education affects national development", "They discipline learners", "They control classrooms"], a: 1, e: "" },
+      { q: "A key ethical responsibility of teachers is to", o: ["Exploit learners", "Protect the right to learn", "Promote inequality", "Discourage access to education"], a: 1, e: "" },
+      { q: "Teaching differs from other jobs mainly because it", o: ["Pays less", "Shapes human behaviour", "Is stressful", "Has long hours"], a: 1, e: "" },
+      { q: "Teaching is considered the foundation of all professions because it", o: ["Is compulsory", "Produces professionals", "Has unions", "Is regulated"], a: 1, e: "" },
+      { q: "One role of teachers towards learners’ development is to", o: ["Lower self-esteem", "Promote indiscipline", "Build self-confidence", "Ignore learners"], a: 2, e: "" },
+      { q: "Teachers help learners by", o: ["Replacing parents", "Guiding career decisions", "Enforcing punishment only", "Isolating weak students"], a: 1, e: "" },
+      { q: "Teachers serve as role models by", o: ["Teaching theory only", "Displaying good character", "Avoiding interaction", "Ignoring ethics"], a: 1, e: "" },
+      { q: "Teaching contributes to national development by", o: ["Reducing productivity", "Training skilled manpower", "Increasing unemployment", "Limiting innovation"], a: 1, e: "" },
+      { q: "Teaching builds manpower through", o: ["Political orientation", "Professional training", "Religious instruction", "Social activities"], a: 1, e: "" },
+      { q: "The economy of a nation is boosted through teaching because it", o: ["Reduces population", "Produces unskilled labour", "Improves productivity", "Discourages innovation"], a: 2, e: "" },
+      { q: "Teachers are described as change agents because they", o: ["Control resources", "Shape learners’ attitudes", "Enforce laws", "Manage industries"], a: 1, e: "" },
+      { q: "Which of the following is NOT an importance of teaching to national development?", o: ["Training doctors", "Training engineers", "Encouraging crime", "Training accountants"], a: 2, e: "" },
+      { q: "Teaching profession supports nation building by", o: ["Promoting ignorance", "Developing human capital", "Weakening institutions", "Encouraging dependency"], a: 1, e: "" },
+      { q: "Teachers help learners where parental support is lacking by", o: ["Ignoring them", "Providing guidance", "Punishing them", "Expelling them"], a: 1, e: "" },
+      { q: "The success of tomorrow’s leaders depends largely on", o: ["Politics", "Teachers", "Peer groups", "Media"], a: 1, e: "" },
+      { q: "Teachers enhance learners’ interest by", o: ["Using threats", "Encouraging exploration", "Ignoring difficulties", "Overloading syllabus"], a: 1, e: "" },
+      { q: "Teaching is vital to society because it", o: ["Eliminates culture", "Transmits values and knowledge", "Discourages creativity", "Promotes inequality"], a: 1, e: "" },
+      { q: "The teaching profession helps create an egalitarian society by", o: ["Training elites only", "Providing equal educational opportunities", "Excluding rural areas", "Limiting access"], a: 1, e: "" },
+      { q: "Teachers prepare learners mainly for", o: ["Dependency", "Future leadership roles", "Idleness", "Social withdrawal"], a: 1, e: "" },
+      { q: "Professional development of teachers refers to", o: ["One-time training", "Continuous learning", "Retirement benefits", "Promotion only"], a: 1, e: "" },
+      { q: "Teachers are lifelong learners because", o: ["Education is static", "Knowledge constantly changes", "Students demand it", "It is compulsory"], a: 1, e: "" },
+      { q: "Which of the following improves teaching efficiency?", o: ["Outdated methods", "Technological skills", "Poor motivation", "Lack of training"], a: 1, e: "" },
+      { q: "Mentoring involves", o: ["Punishing new teachers", "Pairing new teachers with experienced ones", "Removing old teachers", "Promoting students"], a: 1, e: "" },
+      { q: "Workshops and seminars help teachers to", o: ["Reduce competence", "Improve skills", "Avoid collaboration", "Ignore innovations"], a: 1, e: "" },
+      { q: "One challenge of the teaching profession in Nigeria is", o: ["Adequate funding", "High social recognition", "Inadequate funding", "Excess incentives"], a: 2, e: "" },
+      { q: "Low teacher remuneration leads to", o: ["High motivation", "Job satisfaction", "Low morale", "Professional growth"], a: 2, e: "" },
+      { q: "Lack of professional capacity building results in", o: ["Skilled teachers", "Unqualified personnel", "High standards", "Effective instruction"], a: 1, e: "" },
+      { q: "Poor infrastructure affects teaching by", o: ["Improving learning", "Creating discomfort", "Increasing motivation", "Enhancing creativity"], a: 1, e: "" },
+      { q: "NUT’s lack of autonomy affects teaching professionalism by", o: ["Strengthening it", "Slowing its development", "Improving standards", "Encouraging independence"], a: 1, e: "" },
+      { q: "Students’ hooliganism towards teachers leads to", o: ["Motivation", "Job satisfaction", "Teacher discouragement", "Professional respect"], a: 2, e: "" },
+      { q: "Overloaded syllabus occurs because", o: ["Teachers design curriculum", "Teachers are excluded from curriculum planning", "Students demand more", "Curriculum is simple"], a: 1, e: "" },
+      { q: "PTA teachers often leave because of", o: ["High salary", "Good conditions", "Poor remuneration", "Job security"], a: 2, e: "" },
+      { q: "Poor welfare packages result in", o: ["Teacher retention", "Job commitment", "Teacher attrition", "Professional respect"], a: 2, e: "" },
+      { q: "Improving teachers’ welfare will", o: ["Reduce performance", "Increase motivation", "Discourage training", "Lower productivity"], a: 1, e: "" },
+      { q: "Growth refers to", o: ["Emotional maturity", "Increase in body size", "Moral reasoning", "Social interaction"], a: 1, e: "" },
+      { q: "Development differs from growth because development", o: ["Stops at adolescence", "Is lifelong", "Is physical only", "Is measurable only"], a: 1, e: "" },
+      { q: "Quantitative development can be measured using", o: ["Observation only", "Weighing scale", "Interviews", "Questionnaires"], a: 1, e: "" },
+      { q: "Qualitative development focuses on", o: ["Height and weight", "Behavioural quality", "Body size", "Age"], a: 1, e: "" },
+      { q: "Cognitive development relates to", o: ["Emotions", "Thinking and reasoning", "Physical strength", "Social skills"], a: 1, e: "" },
+      { q: "Psychosocial development involves", o: ["Bones", "Feelings and relationships", "Height", "Weight"], a: 1, e: "" },
+      { q: "Gross motor skills involve", o: ["Finger control", "Writing", "Body balance", "Eye movement"], a: 2, e: "" },
+      { q: "Fine motor skills involve", o: ["Jumping", "Running", "Finger movement", "Walking"], a: 2, e: "" },
+      { q: "The principle of continuity states that development", o: ["Ends in childhood", "Continues till death", "Stops at maturity", "Is accidental"], a: 1, e: "" },
+      { q: "Individual differences mean that", o: ["All children develop equally", "Development is uniform", "Each child is unique", "Environment has no effect"], a: 2, e: "" },
+      { q: "Cephalocaudal development follows growth from", o: ["Feet to head", "Head to toe", "Hands to body", "Centre outward"], a: 1, e: "" },
+      { q: "Proximodistal development moves from", o: ["Extremities to centre", "Centre to extremities", "Head to foot", "Foot to head"], a: 1, e: "" },
+      { q: "Prenatal period covers", o: ["Birth to 2 years", "Conception to birth", "2–6 years", "6–11 years"], a: 1, e: "" },
+      { q: "Infancy period lasts from birth to", o: ["6 months", "1 year", "18–24 months", "5 years"], a: 2, e: "" },
+      { q: "Early childhood period is also called", o: ["Primary school years", "Preschool years", "Adolescence", "Infancy"], a: 1, e: "" },
+      { q: "Primary school age falls within", o: ["Early childhood", "Middle and late childhood", "Infancy", "Adolescence"], a: 1, e: "" },
+      { q: "A major activity that aids physical development in children is", o: ["Memorization", "Play", "Punishment", "Observation"], a: 1, e: "" },
+      { q: "Poverty affects child development mainly through", o: ["Excess nutrition", "Limited access to healthcare", "Excess schooling", "Overprotection"], a: 1, e: "" },
+      { q: "Authoritarian parenting style may lead to", o: ["High autonomy", "Low self-esteem", "Independence", "Creativity"], a: 1, e: "" },
+      { q: "Extended family system can", o: ["Only harm children", "Provide support and conflict", "Eliminate development", "Stop learning"], a: 1, e: "" },
+      { q: "Adolescence is a period between", o: ["Infancy and childhood", "Childhood and adulthood", "Adulthood and old age", "Birth and maturity"], a: 1, e: "" },
+      { q: "Identity versus role confusion occurs during", o: ["Childhood", "Adolescence", "Infancy", "Old age"], a: 1, e: "" },
+      { q: "Early adolescence occurs between ages", o: ["5–9", "10–13", "14–17", "18–21"], a: 1, e: "" },
+      { q: "Adolescents develop abstract thinking during", o: ["Early childhood", "Adolescence", "Infancy", "Old age"], a: 1, e: "" },
+      { q: "Peer influence is strongest during", o: ["Infancy", "Childhood", "Adolescence", "Adulthood"], a: 2, e: "" },
+      { q: "Behaviourism focuses on", o: ["Emotions", "Observable behaviour", "Dreams", "Heredity"], a: 1, e: "" },
+      { q: "Learning as stimulus–response association belongs to", o: ["Cognitivism", "Behaviourism", "Constructivism", "Humanism"], a: 1, e: "" },
+      { q: "The mind at birth according to behaviourists is", o: ["Active", "Creative", "Tabula rasa", "Mature"], a: 2, e: "" },
+      { q: "Classical conditioning was developed by", o: ["Skinner", "Pavlov", "Bandura", "Freud"], a: 1, e: "" },
+      { q: "Operant conditioning was proposed by", o: ["Pavlov", "Skinner", "Bandura", "Watson"], a: 1, e: "" },
+      { q: "Reinforcement increases", o: ["Punishment", "Behaviour frequency", "Anxiety", "Fear"], a: 1, e: "" },
+      { q: "Punishment differs from reinforcement because it", o: ["Increases behaviour", "Decreases behaviour", "Encourages learning", "Is pleasurable"], a: 1, e: "" },
+      { q: "Positive reinforcement involves", o: ["Removal of stimulus", "Giving rewards", "Ignoring behaviour", "Punishing learners"], a: 1, e: "" },
+      { q: "Negative reinforcement involves", o: ["Punishment", "Removal of unpleasant stimulus", "Reward removal", "Ignoring behaviour"], a: 1, e: "" },
+      { q: "Continuous reinforcement occurs when", o: ["Some responses are reinforced", "Every response is reinforced", "Responses are ignored", "Punishment is applied"], a: 1, e: "" },
+      { q: "Variable ratio schedule reinforces behaviour", o: ["After fixed time", "After varying responses", "After fixed responses", "After punishment"], a: 1, e: "" },
+      { q: "Social learning theory was developed by", o: ["Skinner", "Pavlov", "Bandura", "Köhler"], a: 2, e: "" },
+      { q: "Learning by observation is called", o: ["Conditioning", "Insight learning", "Modelling", "Assimilation"], a: 2, e: "" },
+      { q: "Bandura’s theory emphasizes", o: ["Punishment only", "Trial and error", "Observation and imitation", "Conditioning"], a: 2, e: "" },
+      { q: "The four processes of modelling include all EXCEPT", o: ["Attention", "Retention", "Motivation", "Punishment"], a: 3, e: "" },
+      { q: "Insight learning involves", o: ["Gradual trial and error", "Sudden understanding", "Reinforcement", "Conditioning"], a: 1, e: "" },
+      { q: "The psychologist associated with insight learning is", o: ["Skinner", "Köhler", "Pavlov", "Bandura"], a: 1, e: "" },
+      { q: "Insight learning is also called", o: ["Behavioural learning", "Gestalt learning", "Operant learning", "Classical learning"], a: 1, e: "" },
+      { q: "Piaget’s theory emphasizes", o: ["Passive learning", "Active construction of knowledge", "Reinforcement", "Punishment"], a: 1, e: "" },
+      { q: "Assimilation involves", o: ["Changing schema", "Fitting new information into existing schema", "Rejecting new information", "Forgetting"], a: 1, e: "" },
+      { q: "Accommodation occurs when", o: ["New information fits existing schema", "Schema is modified", "Learning stops", "Reinforcement is applied"], a: 1, e: "" },
+      { q: "Equilibrium occurs when", o: ["Conflict exists", "Balance exists between schema and experience", "Punishment occurs", "Learning stops"], a: 1, e: "" },
+      { q: "Sensorimotor stage occurs between", o: ["2–7 years", "Birth–2 years", "7–11 years", "11+ years"], a: 1, e: "" },
+      { q: "Preoperational stage is characterized by", o: ["Abstract reasoning", "Symbolic thinking", "Logical operations", "Hypothesis testing"], a: 1, e: "" },
+      { q: "Concrete operational stage involves", o: ["Abstract thinking", "Logical reasoning with concrete objects", "Reflex action", "Symbolic play"], a: 1, e: "" },
+      { q: "Formal operational stage allows learners to", o: ["Think concretely only", "Reason abstractly", "Depend on senses", "Learn reflexes"], a: 1, e: "" },
+      { q: "Constructivism emphasizes", o: ["Memorization", "Active meaning making", "Passive listening", "Drill"], a: 1, e: "" },
+      { q: "Learning is best enhanced when learners", o: ["Are passive", "Actively engage", "Memorize facts", "Are punished"], a: 1, e: "" },
+      { q: "Teachers in constructivism act mainly as", o: ["Controllers", "Facilitators", "Judges", "Dictators"], a: 1, e: "" },
+      { q: "Education is most effective when", o: ["Learners are ignored", "Teaching matches developmental stage", "Punishment dominates", "Memorization is enforced"], a: 1, e: "" }
+    ];
+
+    /* ---------- GST 111: no questions yet ----------
+       A course goes live on its own once its bank has 20 or more questions.
+       Paste questions from the #admin page, or fill this array by hand. */
+    const BANK_111 = [];
+
+    /* =====================================================================
+       COURSES
+       A course shows "Coming soon" until its bank has TEST_SIZE (20) questions.
+       ===================================================================== */
+    const COURSES = [
+      { id: 'gst114', code: 'GST 114', title: 'Valuing the Teaching Profession', bankName: 'BANK_114', bank: BANK_114 },
+      { id: 'gst112', code: 'GST 112', title: 'Nigerian History, Culture and Citizenship', bankName: 'BANK_112', bank: BANK_112 },
+      { id: 'edu101', code: 'EDU 101', title: 'Introduction to Education', bankName: 'BANK_EDU101', bank: BANK_EDU101 },
+      { id: 'gst111', code: 'GST 111', title: 'Communication in English', bankName: 'BANK_111', bank: BANK_111 }
+    ];
+    const TEST_SIZE = 20;
+    const TEST_MINUTES = 10;
+
+    /* ===================== HELPERS ===================== */
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const $ = (id) => document.getElementById(id);
+    const store = {
+      get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (_) { return fallback; } },
+      set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* storage blocked */ } },
+      del(key) { try { localStorage.removeItem(key); } catch (_) { /* storage blocked */ } }
+    };
+    function qid(text) {
+      let h = 5381;
+      for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+      return 'q' + (h >>> 0).toString(36);
+    }
+    function shuffle(list) {
+      const a = list.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function shuffleItem(item) {
+      const order = shuffle([0, 1, 2, 3]);
+      return { id: item.id, q: item.q, e: item.e, o: order.map((i) => item.o[i]), a: order.indexOf(item.a) };
+    }
+    function toast(message) {
+      const old = document.querySelector('.toast');
+      if (old) old.remove();
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = message;
+      document.body.appendChild(t);
+      window.setTimeout(() => t.remove(), 2600);
+    }
+    function copyText(text, message) {
+      const fallback = () => {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+        area.remove();
+        toast(ok ? message : 'Copy failed. Select the text and copy it by hand.');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(message)).catch(fallback);
+      } else fallback();
+    }
+
+    let confirmCb = null;
+    function askConfirm(text, yesLabel, cb) {
+      $('confirmText').textContent = text;
+      $('confirmYes').textContent = yesLabel;
+      confirmCb = cb;
+      $('confirmBox').classList.remove('hidden');
+      $('confirmYes').focus();
+    }
+    function closeConfirm() { $('confirmBox').classList.add('hidden'); confirmCb = null; }
+
+    /* ===================== QUESTION VALIDATION ===================== */
+    function normalize(x, label) {
+      if (!x || typeof x !== 'object') return { error: `${label}: not a valid question.` };
+      const q = typeof x.q === 'string' ? x.q.trim() : '';
+      if (!q) return { error: `${label}: the question text is missing.` };
+      if (!Array.isArray(x.o) || x.o.length !== 4 || x.o.some((v) => typeof v !== 'string' || !v.trim())) {
+        return { error: `${label}: needs exactly 4 non-empty options (A to D).` };
+      }
+      const o = x.o.map((v) => v.trim());
+      if (new Set(o.map((v) => v.toLowerCase())).size !== 4) return { error: `${label}: two options are identical.` };
+      let a = x.a;
+      if (typeof a === 'string' && /^[A-Da-d]$/.test(a.trim())) a = a.trim().toUpperCase().charCodeAt(0) - 65;
+      if (!Number.isInteger(a) || a < 0 || a > 3) return { error: `${label}: the answer must be 0 to 3 or A to D.` };
+      return { item: { id: qid(q), q, o, a, e: typeof x.e === 'string' ? x.e.trim() : '' } };
+    }
+
+    function parseText(text) {
+      const blocks = text.split(/\r?\n\s*\r?\n/).map((b) => b.trim()).filter(Boolean);
+      const out = [];
+      const errors = [];
+      blocks.forEach((block, bi) => {
+        const label = `Question ${bi + 1}`;
+        const qLines = [];
+        const opts = {};
+        let ans = null;
+        let exp = '';
+        let state = 'q';
+        block.split(/\r?\n/).forEach((raw) => {
+          const line = raw.trim();
+          if (!line) return;
+          let m;
+          if ((m = line.match(/^(?:answer|ans|correct(?: answer)?)\s*[:\-=]\s*\(?([A-Da-d])\b/i))) {
+            ans = m[1].toUpperCase().charCodeAt(0) - 65;
+            state = 'a';
+          } else if ((m = line.match(/^(?:explanation|explain|exp)\s*[:\-]\s*(.*)$/i))) {
+            exp = m[1];
+            state = 'e';
+          } else if ((m = line.match(/^\(?([A-Da-d])(?:\)\s*|[.:\-]\s+)(.+)$/))) {
+            opts[m[1].toUpperCase()] = m[2].trim();
+            state = 'o';
+          } else if (state === 'q') qLines.push(line);
+          else if (state === 'e') exp += ' ' + line;
+        });
+        const q = qLines.join(' ').replace(/^(?:q(?:uestion)?\s*\d*\s*[:.)\-]|\d+\s*[.)])\s*/i, '');
+        const missing = LETTERS.filter((l) => !opts[l]);
+        if (missing.length) { errors.push(`${label}: missing option ${missing.join(', ')}.`); return; }
+        if (ans === null) { errors.push(`${label}: no "Answer: X" line found.`); return; }
+        const res = normalize({ q, o: LETTERS.map((l) => opts[l]), a: ans, e: exp.trim() }, label);
+        if (res.error) errors.push(res.error); else out.push(res.item);
+      });
+      return { items: out, errors };
+    }
+
+    function parseJson(text) {
+      let data;
+      try { data = JSON.parse(text); } catch (err) { return { items: [], errors: ['That is not valid JSON: ' + err.message] }; }
+      if (!Array.isArray(data)) data = [data];
+      const items = [];
+      const errors = [];
+      data.forEach((x, i) => {
+        const res = normalize(x, `Question ${i + 1}`);
+        if (res.error) errors.push(res.error); else items.push(res.item);
+      });
+      return { items, errors };
+    }
+
+    /* ===================== BANKS, HISTORY, DRAWING ===================== */
+    const isLive = (c) => getBank(c).length >= TEST_SIZE;
+    const liveCourses = () => COURSES.filter(isLive);
+    const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
+    const lbKey = (c) => 'cbt.lb.' + c.id;
+    const draftsKey = (c) => 'cbt.drafts.' + c.id;
+    const shownKey = (c) => 'cbt.shown.' + c.id;
+    const roundKey = (c) => 'cbt.round.' + c.id;
+    const lastKey = (c) => 'cbt.last.' + c.id;
+    const histKey = (c) => 'cbt.hist.' + c.id;
+
+    function getBank(course) {
+      const map = new Map();
+      (course.bank || []).forEach((x, i) => {
+        const res = normalize(x, `${course.code} question ${i + 1}`);
+        if (res.item) map.set(res.item.id, res.item);
+      });
+      store.get(draftsKey(course), []).forEach((x) => {
+        const res = normalize(x, 'draft');
+        if (res.item && !map.has(res.item.id)) map.set(res.item.id, res.item);
+      });
+      return Array.from(map.values());
+    }
+
+    /* Each new test keeps at least FRESH_MIN questions the student did not get in
+       their previous test (never-seen first, then the longest ago). The rest of the
+       20 come back from the previous test, missed ones first. */
+    const FRESH_MIN = 15;
+    function drawQuestions(course, count) {
+      const bank = getBank(course);
+      const byId = new Map(bank.map((x) => [x.id, x]));
+      const shown = store.get(shownKey(course), {});
+      const round = store.get(roundKey(course), 0) + 1;
+      const last = store.get(lastKey(course), { ids: [], missed: [] });
+      const lastSet = new Set(last.ids);
+
+      // fresh pool: not in the previous test, least recently shown first
+      const pool = shuffle(bank.filter((x) => !lastSet.has(x.id)))
+        .sort((a, b) => (shown[a.id] || 0) - (shown[b.id] || 0));
+      const picked = pool.slice(0, Math.min(FRESH_MIN, count, pool.length));
+
+      // carry-over from the previous test, missed questions first
+      const prev = last.ids.map((id) => byId.get(id)).filter(Boolean);
+      const missed = new Set(last.missed);
+      const carry = shuffle(prev.filter((x) => missed.has(x.id))).concat(shuffle(prev.filter((x) => !missed.has(x.id))));
+      picked.push(...carry.slice(0, count - picked.length));
+
+      // top up if the bank was too small for the split
+      if (picked.length < count) {
+        const used = new Set(picked.map((x) => x.id));
+        picked.push(...pool.filter((x) => !used.has(x.id)).slice(0, count - picked.length));
+      }
+      if (picked.length < count) {
+        const used = new Set(picked.map((x) => x.id));
+        picked.push(...shuffle(bank.filter((x) => !used.has(x.id))).slice(0, count - picked.length));
+      }
+
+      picked.forEach((x) => { shown[x.id] = round; });
+      store.set(shownKey(course), shown);
+      store.set(roundKey(course), round);
+      store.set(lastKey(course), { ids: picked.map((x) => x.id), missed: [] });
+      return shuffle(picked).map(shuffleItem);
+    }
+
+    /* ===================== STATE ===================== */
+    const settings = Object.assign({ course: 'gst114', mode: 'exam' }, store.get('cbt.settings', {}));
+    let view = 'intro';
+    let S = null;
+    let timerId = null;
+    let lastSetup = null;
+    let candidate = '';
+
+    function fmtTime(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+    const saveSettings = () => store.set('cbt.settings', settings);
+    function show(name) {
+      view = name;
+      $('ticker').classList.toggle('hidden', name === 'test' || name === 'admin');
+      ['intro', 'test', 'results', 'admin'].forEach((id) => $(id).classList.toggle('hidden', id !== name));
+    }
+
+    /* ===================== INTRO ===================== */
+    function curCourse() {
+      const c = courseById(settings.course);
+      return isLive(c) ? c : (liveCourses()[0] || c);
+    }
+    function renderCourses() {
+      const grid = $('courseGrid');
+      grid.innerHTML = '';
+      COURSES.forEach((c) => {
+        const live = isLive(c);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'course' + (live && c.id === settings.course ? ' active' : '');
+        const code = document.createElement('div');
+        code.className = 'course-code';
+        code.textContent = c.code;
+        const title = document.createElement('div');
+        title.className = 'course-title';
+        title.textContent = c.title;
+        const meta = document.createElement('div');
+        meta.className = 'course-meta';
+        if (!live) {
+          b.disabled = true;
+          meta.textContent = 'Coming soon';
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = 'Soon';
+          b.appendChild(badge);
+        } else {
+          meta.textContent = `${TEST_SIZE} questions · ${TEST_MINUTES} min`;
+          b.setAttribute('aria-pressed', c.id === settings.course ? 'true' : 'false');
+          b.addEventListener('click', () => {
+            settings.course = c.id;
+            saveSettings();
+            renderIntro();
+          });
+        }
+        b.append(code, title, meta);
+        grid.appendChild(b);
+      });
+    }
+    function renderStats() {
+      $('statQ').textContent = String(TEST_SIZE);
+      $('statT').textContent = `${TEST_MINUTES} min`;
+      $('statM').textContent = String(TEST_SIZE);
+    }
+    function renderHistory() {
+      const c = curCourse();
+      const hist = store.get(histKey(c), []).slice(-10);
+      const box = $('history');
+      box.innerHTML = '';
+      $('histTitle').textContent = `${c.code} recent scores`;
+      $('histNote').textContent = hist.length ? `last ${hist.length} test${hist.length > 1 ? 's' : ''}` : '';
+      if (!hist.length) {
+        const p = document.createElement('div');
+        p.className = 'hist-empty';
+        p.textContent = 'No scores yet. Finish a test and your progress shows up here.';
+        box.appendChild(p);
+        return;
+      }
+      hist.forEach((h) => {
+        const bar = document.createElement('div');
+        bar.className = 'bar' + (h.pct < 50 ? ' low' : '');
+        bar.title = `${h.score}/${h.total} (${h.pct}%) · ${h.mode} mode`;
+        const label = document.createElement('b');
+        label.textContent = h.pct + '%';
+        const fill = document.createElement('i');
+        fill.style.height = Math.max(4, Math.round(h.pct * 0.62)) + 'px';
+        bar.append(label, fill);
+        box.appendChild(bar);
+      });
+    }
+    function renderNameField() {
+      const exam = settings.mode === 'exam';
+      $('nameLabel').textContent = exam ? 'Your name (required)' : 'Your name (optional)';
+      $('studentName').required = exam;
+      $('studentName').setAttribute('aria-required', String(exam));
+      const field = $('studentName').closest('.field');
+      field.classList.remove('err');
+      $('nameNote').textContent = exam
+        ? 'Needed in Exam mode. It shows on your result and on the leaderboard if you publish your score.'
+        : 'Optional in Study mode. It shows on your result summary.';
+    }
+    function renderIntro() {
+      renderCourses();
+      const live = liveCourses().length > 0;
+      $('modeExam').classList.toggle('on', settings.mode === 'exam');
+      $('modeStudy').classList.toggle('on', settings.mode === 'study');
+      $('modeExam').setAttribute('aria-pressed', String(settings.mode === 'exam'));
+      $('modeStudy').setAttribute('aria-pressed', String(settings.mode === 'study'));
+      $('modeNote').textContent = settings.mode === 'study'
+        ? 'Study mode shows the right answer and explanation straight after you pick, and tracks your streak.'
+        : 'Exam mode hides answers until you submit, like the real thing.';
+      $('startBtn').disabled = !live;
+      renderNameField();
+      renderStats();
+      renderLeaderboard();
+      renderHistory();
+    }
+
+    /* ===================== TEST ===================== */
+    function beginFromSetup() {
+      const course = curCourse();
+      const name = cleanName($('studentName').value);
+      if (settings.mode === 'exam' && name.length < 2) {
+        const field = $('studentName').closest('.field');
+        field.classList.add('err');
+        $('nameNote').textContent = 'Enter your name to start an Exam mode test. It is used for the leaderboard.';
+        $('studentName').focus();
+        field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      candidate = name;
+      lastSetup = { course };
+      launch(course, drawQuestions(course, TEST_SIZE), TEST_MINUTES, false);
+    }
+    function launch(course, items, minutes, retry) {
+      S = {
+        course, items, minutes, retry,
+        answers: Array(items.length).fill(null),
+        flags: Array(items.length).fill(false),
+        current: 0, submitted: false, mode: settings.mode,
+        streak: 0, best: 0, pop: false,
+        start: Date.now(), used: 0, canPublish: !retry && items.length === TEST_SIZE, published: false,
+        end: Date.now() + minutes * 60000
+      };
+      $('testHeading').textContent = `${course.code} · Practice CBT${retry ? ' · Missed questions' : ''}`;
+      $('candidateLabel').textContent = `${candidate ? 'Candidate: ' + candidate : 'Candidate: Not provided'} · ${S.mode === 'study' ? 'Study' : 'Exam'} mode`;
+      show('test');
+      $('timeFill').style.width = '100%';
+      renderTest();
+      updateTimer();
+      if (timerId) window.clearInterval(timerId);
+      timerId = window.setInterval(updateTimer, 250);
+      window.scrollTo({ top: 0 });
+    }
+    function answeredCount() { return S.answers.filter((v) => v !== null).length; }
+
+    function renderPalette() {
+      const palette = $('palette');
+      palette.innerHTML = '';
+      S.items.forEach((item, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        let cls = 'dot';
+        if (S.answers[i] !== null) {
+          cls += S.mode === 'study' ? (S.answers[i] === item.a ? ' right' : ' wrong') : ' answered';
+        }
+        if (S.flags[i]) cls += ' flagged';
+        if (i === S.current) cls += ' current';
+        b.className = cls;
+        b.textContent = String(i + 1);
+        b.setAttribute('aria-label', `Go to question ${i + 1}${S.flags[i] ? ', flagged' : ''}`);
+        b.addEventListener('click', () => { S.current = i; renderTest(); });
+        palette.appendChild(b);
+      });
+    }
+    function renderTest() {
+      const item = S.items[S.current];
+      const chosen = S.answers[S.current];
+      const locked = S.mode === 'study' && chosen !== null;
+      $('questionCount').textContent = `QUESTION ${String(S.current + 1).padStart(2, '0')}`;
+      $('questionText').textContent = item.q;
+      $('progressText').textContent = `Question ${S.current + 1} of ${S.items.length}`;
+      $('answeredText').textContent = `${answeredCount()} answered`;
+      $('progressFill').style.width = `${(answeredCount() / S.items.length) * 100}%`;
+
+      const box = $('options');
+      box.innerHTML = '';
+      item.o.forEach((text, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        let cls = 'option';
+        if (locked) {
+          if (i === item.a) cls += ' right';
+          else if (i === chosen) cls += ' wrong';
+        } else if (chosen === i) cls += ' selected';
+        b.className = cls;
+        b.disabled = locked;
+        b.setAttribute('aria-pressed', chosen === i ? 'true' : 'false');
+        const letter = document.createElement('span');
+        letter.className = 'letter';
+        letter.textContent = LETTERS[i];
+        const txt = document.createElement('span');
+        txt.className = 'option-text';
+        txt.textContent = text;
+        b.append(letter, txt);
+        b.addEventListener('click', () => pick(i));
+        box.appendChild(b);
+      });
+
+      const fb = $('feedback');
+      if (locked) {
+        const ok = chosen === item.a;
+        fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+        const head = document.createElement('strong');
+        head.textContent = ok ? 'Correct' : `Not quite. The answer is ${LETTERS[item.a]}.`;
+        const body = document.createElement('span');
+        body.textContent = item.e || '';
+        fb.replaceChildren(head, body);
+      } else {
+        fb.className = 'feedback hidden';
+        fb.replaceChildren();
+      }
+
+      const streak = $('streak');
+      if (S.mode === 'study') {
+        streak.className = 'streak' + (S.pop ? ' pop' : '');
+        streak.textContent = `🔥 ${S.streak} streak` + (S.best > 1 ? ` · best ${S.best}` : '');
+      } else {
+        streak.className = 'streak hidden';
+      }
+      S.pop = false;
+
+      const flag = $('flagBtn');
+      flag.classList.toggle('on', S.flags[S.current]);
+      flag.textContent = S.flags[S.current] ? 'Flagged' : 'Flag';
+      $('prevBtn').disabled = S.current === 0;
+      $('nextBtn').disabled = S.current === S.items.length - 1;
+      renderPalette();
+    }
+    function pick(i) {
+      if (!S || S.submitted) return;
+      const item = S.items[S.current];
+      if (S.mode === 'study') {
+        if (S.answers[S.current] !== null) return;
+        S.answers[S.current] = i;
+        if (i === item.a) { S.streak++; S.best = Math.max(S.best, S.streak); S.pop = true; }
+        else S.streak = 0;
+      } else {
+        S.answers[S.current] = i;
+      }
+      renderTest();
+    }
+    function move(step) {
+      const next = S.current + step;
+      if (next < 0 || next >= S.items.length) return;
+      S.current = next;
+      renderTest();
+    }
+    function updateTimer() {
+      if (!S || S.submitted) return;
+      const remaining = Math.max(0, Math.ceil((S.end - Date.now()) / 1000));
+      const el = $('timer');
+      el.textContent = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
+      const total = S.minutes * 60;
+      el.classList.toggle('warn', remaining <= Math.max(30, total * 0.2) && remaining > 30);
+      el.classList.toggle('danger', remaining <= 30);
+      const fill = $('timeFill');
+      fill.style.width = `${(remaining / total) * 100}%`;
+      fill.classList.toggle('warn', remaining <= Math.max(30, total * 0.2) && remaining > 30);
+      fill.classList.toggle('danger', remaining <= 30);
+      if (remaining <= 0) { closeConfirm(); submitTest(true); }
+    }
+    function scoreOf() {
+      return S.answers.reduce((sum, v, i) => sum + (v === S.items[i].a ? 1 : 0), 0);
+    }
+    function submitTest(force, byUser) {
+      const auto = force && !byUser;
+      if (!S || S.submitted) return;
+      if (!force) {
+        const missing = S.items.length - answeredCount();
+        const text = missing
+          ? `You have ${missing} unanswered question(s). Submit your test now?`
+          : 'Are you sure you want to submit your test?';
+        askConfirm(text, 'Yes, submit', () => submitTest(true, true));
+        return;
+      }
+      closeConfirm();
+      S.submitted = true;
+      S.used = auto ? S.minutes * 60 : Math.min(S.minutes * 60, Math.round((Date.now() - S.start) / 1000));
+      if (!S.retry) {
+        store.set(lastKey(S.course), {
+          ids: S.items.map((x) => x.id),
+          missed: S.items.filter((x, i) => S.answers[i] !== x.a).map((x) => x.id)
+        });
+      }
+      if (timerId) window.clearInterval(timerId);
+      showResults(auto);
+    }
+
+    /* ===================== RESULTS ===================== */
+    function missedItems() {
+      return S.items.filter((item, i) => S.answers[i] !== item.a);
+    }
+    function showResults(auto) {
+      const total = S.items.length;
+      const score = scoreOf();
+      const pct = Math.round((score / total) * 100);
+      show('results');
+      $('resultEyebrow').textContent = S.retry ? 'Missed questions retry' : 'Test submitted';
+      $('scoreBig').textContent = `${score}/${total}`;
+      $('resultTitle').textContent = pct >= 80 ? 'Excellent work!' : pct >= 60 ? 'Good effort!' : pct >= 40 ? 'Keep building your understanding.' : 'Use the review to improve.';
+      const who = candidate ? `${candidate}, your result is` : 'Your result is';
+      let line = `${who} ${pct}% (${score} out of ${total}). ${auto ? 'The test was submitted automatically when time ended.' : 'You submitted the test.'}`;
+      line += ` Time used: ${fmtTime(S.used)} of ${fmtTime(S.minutes * 60)}.`;
+      if (S.mode === 'study' && S.best > 1) line += ` Best streak: ${S.best}.`;
+      $('resultCopy').textContent = line;
+
+      const missed = missedItems().length;
+      $('missedBtn').classList.toggle('hidden', missed === 0);
+      $('missedBtn').textContent = `Retry only my missed questions (${missed})`;
+
+      const wrong = S.items.filter((x, i) => S.answers[i] !== null && S.answers[i] !== x.a).length;
+      const skipped = S.answers.filter((v) => v === null).length;
+      const sum = $('summary');
+      sum.innerHTML = '';
+      [['ok', `✓ ${score} correct`], ['bad', `✗ ${wrong} failed`], ['skip', `${skipped} not answered`]].forEach(([c, t]) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip ' + c;
+        chip.textContent = t;
+        sum.appendChild(chip);
+      });
+      $('tabMissed').textContent = `Failed (${missed})`;
+      $('tabAll').textContent = `All questions (${total})`;
+      setReviewFilter(missed ? 'missed' : 'all');
+      if (!S.retry) {
+        const hist = store.get(histKey(S.course), []);
+        hist.push({ t: Date.now(), pct, score, total, mode: S.mode });
+        store.set(histKey(S.course), hist.slice(-10));
+      }
+      setupPublish();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (pct >= 70) confetti();
+    }
+    function setReviewFilter(filter) {
+      $('tabMissed').classList.toggle('on', filter === 'missed');
+      $('tabAll').classList.toggle('on', filter === 'all');
+      const review = $('review');
+      review.innerHTML = '';
+      const line = (cls, label, text) => {
+        const d = document.createElement('div');
+        d.className = 'ans ' + cls;
+        const sm = document.createElement('small');
+        sm.textContent = label;
+        d.append(sm, text);
+        return d;
+      };
+      let shown = 0;
+      S.items.forEach((item, i) => {
+        const mine = S.answers[i];
+        const ok = mine === item.a;
+        if (filter === 'missed' && ok) return;
+        shown++;
+        const card = document.createElement('article');
+        card.className = 'review-item ' + (ok ? 'correct' : 'incorrect');
+        const status = document.createElement('div');
+        status.className = 'review-status';
+        status.textContent = ok ? '✓ CORRECT' : mine === null ? '✗ NOT ANSWERED' : '✗ FAILED';
+        const q = document.createElement('div');
+        q.className = 'review-q';
+        q.textContent = `${i + 1}. ${item.q}`;
+        card.append(status, q);
+        if (ok) {
+          card.append(line('right-one', 'Your answer', `${LETTERS[mine]}. ${item.o[mine]}`));
+        } else {
+          card.append(mine === null
+            ? line('none', 'Your answer', 'You did not answer this one')
+            : line('mine-wrong', 'Your answer', `${LETTERS[mine]}. ${item.o[mine]}`));
+          card.append(line('right-one', 'Correct answer you should have chosen', `${LETTERS[item.a]}. ${item.o[item.a]}`));
+        }
+        if (item.e) {
+          const why = document.createElement('div');
+          why.className = 'explanation';
+          why.textContent = item.e;
+          card.append(why);
+        }
+        review.appendChild(card);
+      });
+      if (!shown) {
+        const p = document.createElement('div');
+        p.className = 'lb-empty';
+        p.textContent = 'You got every question right. Nothing to review here.';
+        review.appendChild(p);
+      }
+    }
+    function copyResult() {
+      const score = scoreOf();
+      const total = S.items.length;
+      const pct = Math.round((score / total) * 100);
+      const text = `${S.course.code} CBT Practice Result\nName: ${candidate || 'Not provided'}\nScore: ${score}/${total} (${pct}%)\nMode: ${S.mode === 'study' ? 'Study' : 'Exam'} | Time: ${fmtTime(S.used)} of ${S.minutes} minutes`;
+      copyText(text, 'Result copied. You can paste it into WhatsApp.');
+    }
+    function again() {
+      const course = (S && S.course) || curCourse();
+      launch(course, drawQuestions(course, TEST_SIZE), TEST_MINUTES, false);
+    }
+    function retryMissed() {
+      const missed = missedItems();
+      if (!missed.length) return;
+      const items = shuffle(missed).map(shuffleItem);
+      launch(S.course, items, Math.max(1, Math.ceil(TEST_MINUTES * items.length / TEST_SIZE)), true);
+    }
+    function goHome() {
+      if (timerId) window.clearInterval(timerId);
+      S = null;
+      show('intro');
+      renderIntro();
+      renderTicker();
+      window.scrollTo({ top: 0 });
+    }
+
+    /* ===================== LEADERBOARD + TICKER ===================== */
+    const FAKE_NAMES = ['Chidinma O.', 'Tunde A.', 'Aisha B.', 'Emeka N.', 'Folake S.', 'Ibrahim Y.', 'Blessing E.', 'Seun K.', 'Ngozi U.', 'Kelechi M.', 'Yetunde A.', 'Segun O.', 'Amaka C.', 'Damilola T.', 'Hauwa M.', 'Chukwuemeka I.', 'Bukola F.', 'Tobi R.', 'Zainab L.', 'Ifeanyi D.', 'Temitope G.', 'Olamide W.', 'Precious J.', 'Kunle B.'];
+    const lbSorted = (list) => list.slice().sort((a, b) => b.score - a.score || a.used - b.used || a.t - b.t);
+    const cleanName = (v) => v.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+
+    function fillLeaderboard(box, course, limit, mine) {
+      box.innerHTML = '';
+      const rows = lbSorted(store.get(lbKey(course), [])).slice(0, limit);
+      if (!rows.length) {
+        const p = document.createElement('div');
+        p.className = 'lb-empty';
+        p.textContent = 'Nobody yet. Finish a test, publish your score and take the first spot.';
+        box.appendChild(p);
+        return;
+      }
+      rows.forEach((r, i) => {
+        const row = document.createElement('div');
+        row.className = 'lb-row' + (mine && r.t === mine ? ' me' : '');
+        const rank = document.createElement('span');
+        rank.className = 'lb-rank';
+        rank.textContent = String(i + 1);
+        const name = document.createElement('span');
+        name.className = 'lb-name';
+        name.textContent = r.name;
+        if (r.mode === 'study') {
+          const tag = document.createElement('span');
+          tag.className = 'lb-tag';
+          tag.textContent = 'study';
+          name.appendChild(tag);
+        }
+        const score = document.createElement('span');
+        score.className = 'lb-score';
+        score.textContent = `${r.score}/${r.total}`;
+        const time = document.createElement('span');
+        time.className = 'lb-time';
+        time.textContent = fmtTime(r.used);
+        row.append(rank, name, score, time);
+        box.appendChild(row);
+      });
+    }
+    function renderLeaderboard() {
+      const c = curCourse();
+      $('lbTitle').textContent = `${c.code} leaderboard`;
+      fillLeaderboard($('lbList'), c, 10, 0);
+    }
+    function setupPublish() {
+      const card = $('publishCard');
+      if (!S.canPublish) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+      $('pubTitle').textContent = 'Publish your score on the leaderboard?';
+      $('pubCopy').textContent = `${scoreOf()}/${S.items.length} in ${fmtTime(S.used)}. Your name and score will be added to the ${S.course.code} leaderboard.`;
+      $('pubAsk').classList.remove('hidden');
+      $('pubList').innerHTML = '';
+      $('lbMsg').textContent = '';
+      $('lbName').value = candidate;
+    }
+    function publishScore() {
+      if (!S || !S.canPublish || S.published) return;
+      const name = cleanName($('lbName').value);
+      if (!name) { $('lbMsg').textContent = 'Enter a name to publish your score.'; return; }
+      const entry = { name, score: scoreOf(), total: S.items.length, used: S.used, mode: S.mode, t: Date.now() };
+      const sorted = lbSorted(store.get(lbKey(S.course), []).concat(entry)).slice(0, 50);
+      store.set(lbKey(S.course), sorted);
+      S.published = true;
+      const rank = sorted.findIndex((x) => x.t === entry.t) + 1;
+      $('pubTitle').textContent = 'Published!';
+      $('pubCopy').textContent = rank ? `${name}, you are number ${rank} on the ${S.course.code} leaderboard. Beat it with a better score.` : `${name}, your score is published.`;
+      $('pubAsk').classList.add('hidden');
+      fillLeaderboard($('pubList'), S.course, 5, entry.t);
+      renderTicker();
+      toast('Score published.');
+    }
+    function buildTickerItems() {
+      const live = liveCourses();
+      if (!live.length) return [];
+      const weighted = [20, 20, 19, 19, 19, 18, 18, 18, 17];
+      const items = shuffle(FAKE_NAMES).slice(0, 16).map((name) => ({
+        name,
+        code: live[Math.floor(Math.random() * live.length)].code,
+        score: weighted[Math.floor(Math.random() * weighted.length)],
+        secs: 330 + Math.floor(Math.random() * 250),
+        me: false
+      }));
+      live.forEach((c) => {
+        lbSorted(store.get(lbKey(c), [])).slice(0, 3).forEach((e) => {
+          items.push({ name: e.name, code: c.code, score: e.score, secs: e.used, me: true });
+        });
+      });
+      return shuffle(items);
+    }
+    function renderTicker() {
+      const track = $('tickerTrack');
+      track.innerHTML = '';
+      const items = buildTickerItems();
+      if (!items.length) { $('ticker').classList.add('hidden'); return; }
+      for (let round = 0; round < 2; round++) {
+        items.forEach((it) => {
+          const span = document.createElement('span');
+          span.className = 'tick-item' + (it.me ? ' me' : '');
+          const who = document.createElement('b');
+          who.textContent = it.name;
+          const score = document.createElement('em');
+          score.textContent = `${it.score}/${TEST_SIZE}`;
+          span.append(who, ' scored ', score, ` in ${it.code}`);
+          track.appendChild(span);
+        });
+      }
+      track.style.animationDuration = `${items.length * 6}s`;
+      $('ticker').classList.toggle('hidden', view === 'test' || view === 'admin');
+    }
+
+    function confetti() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const c = document.createElement('canvas');
+      c.className = 'confetti';
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      document.body.appendChild(c);
+      const ctx = c.getContext('2d');
+      const colors = ['#59d6c5', '#83e6d0', '#e5a34d', '#ffd27b', '#69d59a', '#9fb8ff', '#ff9ec4'];
+      const parts = Array.from({ length: 150 }, () => ({
+        x: c.width / 2 + (Math.random() - 0.5) * 140,
+        y: c.height * 0.3,
+        vx: (Math.random() - 0.5) * 13,
+        vy: Math.random() * -13 - 4,
+        s: Math.random() * 6 + 5,
+        r: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.4,
+        col: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let t = 0;
+      (function frame() {
+        t++;
+        ctx.clearRect(0, 0, c.width, c.height);
+        parts.forEach((p) => {
+          p.vy += 0.28;
+          p.vx *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.r += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.r);
+          ctx.globalAlpha = Math.max(0, 1 - t / 190);
+          ctx.fillStyle = p.col;
+          ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+          ctx.restore();
+        });
+        if (t < 190) window.requestAnimationFrame(frame); else c.remove();
+      })();
+    }
+
+    /* ===================== ADMIN ===================== */
+    function showAdminMsg(text, ok) {
+      const el = $('adminMsg');
+      el.textContent = text;
+      el.className = 'admin-msg ' + (ok ? 'ok' : 'err');
+    }
+    function adminCourse() { return courseById($('adminCourse').value); }
+    function renderAdmin() {
+      const sel = $('adminCourse');
+      if (!sel.options.length) {
+        COURSES.forEach((c) => {
+          const o = document.createElement('option');
+          o.value = c.id;
+          o.textContent = `${c.code} · ${c.title}`;
+          sel.appendChild(o);
+        });
+        sel.value = curCourse().id;
+      }
+      const c = adminCourse();
+      const builtIn = (c.bank || []).length;
+      const drafts = store.get(draftsKey(c), []).length;
+      const total = getBank(c).length;
+      const status = total >= TEST_SIZE ? 'Live.' : `Needs ${TEST_SIZE - total} more to go live.`;
+      $('adminInfo').textContent = `${c.code}: ${builtIn} in the file, ${drafts} draft${drafts === 1 ? '' : 's'} on this device. ${status}`;
+    }
+    function adminAdd() {
+      const raw = $('adminText').value.trim();
+      if (!raw) { showAdminMsg('Paste some questions first.', false); return; }
+      const parsed = /^[\[{]/.test(raw) ? parseJson(raw) : parseText(raw);
+      if (parsed.errors.length) {
+        const shown = parsed.errors.slice(0, 8).join('\n');
+        const more = parsed.errors.length > 8 ? `\n...and ${parsed.errors.length - 8} more.` : '';
+        showAdminMsg(`Nothing was added. Fix these first:\n${shown}${more}`, false);
+        return;
+      }
+      if (!parsed.items.length) { showAdminMsg('No questions found in that text.', false); return; }
+      const c = adminCourse();
+      const known = new Set(getBank(c).map((x) => x.id));
+      const drafts = store.get(draftsKey(c), []);
+      let added = 0;
+      parsed.items.forEach((x) => {
+        if (known.has(x.id)) return;
+        known.add(x.id);
+        drafts.push({ q: x.q, o: x.o, a: x.a, e: x.e });
+        added++;
+      });
+      store.set(draftsKey(c), drafts);
+      const skipped = parsed.items.length - added;
+      showAdminMsg(`Added ${added} question${added === 1 ? '' : 's'} to ${c.code}.${skipped ? ` Skipped ${skipped} duplicate${skipped === 1 ? '' : 's'}.` : ''}\nNow press "Copy course code" and paste it into the file.`, true);
+      $('adminText').value = '';
+      renderAdmin();
+    }
+    function bankCode(c) {
+      const rows = getBank(c).map((x) => `  { q: ${JSON.stringify(x.q)}, o: ${JSON.stringify(x.o)}, a: ${x.a}, e: ${JSON.stringify(x.e)} }`);
+      return `const ${c.bankName} = [\n${rows.join(',\n')}\n];`;
+    }
+    function adminCopy() {
+      const c = adminCourse();
+      copyText(bankCode(c), `Copied ${c.bankName} (${getBank(c).length} questions).`);
+      showAdminMsg(`Copied. In the HTML file, replace the whole "const ${c.bankName} = [ ... ];" block with what you copied, then push to Netlify.`, true);
+    }
+    function adminClear() {
+      const c = adminCourse();
+      if (!window.confirm(`Delete all draft questions for ${c.code} on this device?`)) return;
+      store.del(draftsKey(c));
+      showAdminMsg('Drafts cleared.', true);
+      renderAdmin();
+    }
+    function route() {
+      if (view === 'test') return;
+      if (window.location.hash === '#admin') { show('admin'); renderAdmin(); }
+      else if (view === 'admin') { show('intro'); renderIntro(); }
+    }
+
+    /* ===================== EVENTS ===================== */
+    $('startBtn').addEventListener('click', beginFromSetup);
+    $('studentName').addEventListener('input', () => {
+      if ($('studentName').closest('.field').classList.contains('err') && cleanName($('studentName').value).length >= 2) renderNameField();
+    });
+    $('lbYes').addEventListener('click', publishScore);
+    $('lbNo').addEventListener('click', () => { if (S) S.canPublish = false; $('publishCard').classList.add('hidden'); });
+    $('lbName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); publishScore(); } });
+    $('adminClearLb').addEventListener('click', () => {
+      const c = adminCourse();
+      if (!window.confirm(`Clear the ${c.code} leaderboard on this device?`)) return;
+      store.del(lbKey(c));
+      showAdminMsg('Leaderboard cleared on this device.', true);
+    });
+    document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+      settings.mode = b.dataset.mode;
+      saveSettings();
+      renderIntro();
+    }));
+    $('prevBtn').addEventListener('click', () => move(-1));
+    $('nextBtn').addEventListener('click', () => move(1));
+    $('submitBtn').addEventListener('click', () => submitTest(false));
+    $('flagBtn').addEventListener('click', () => { S.flags[S.current] = !S.flags[S.current]; renderTest(); });
+    $('quitBtn').addEventListener('click', () => {
+      askConfirm('Quit this test? Your answers will be lost.', 'Yes, quit', () => { closeConfirm(); goHome(); });
+    });
+    $('confirmYes').addEventListener('click', () => { if (confirmCb) confirmCb(); });
+    $('confirmNo').addEventListener('click', closeConfirm);
+    $('tabMissed').addEventListener('click', () => setReviewFilter('missed'));
+    $('tabAll').addEventListener('click', () => setReviewFilter('all'));
+    $('againBtn').addEventListener('click', again);
+    $('missedBtn').addEventListener('click', retryMissed);
+    $('copyBtn').addEventListener('click', copyResult);
+    $('homeBtn').addEventListener('click', goHome);
+    $('adminAdd').addEventListener('click', adminAdd);
+    $('adminCopy').addEventListener('click', adminCopy);
+    $('adminClear').addEventListener('click', adminClear);
+    $('adminCourse').addEventListener('change', renderAdmin);
+    $('adminBack').addEventListener('click', () => {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      route();
+    });
+    window.addEventListener('hashchange', route);
+
+    document.addEventListener('keydown', (e) => {
+      if (view !== 'test' || !S || S.submitted || confirmCb) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (['a', 'b', 'c', 'd'].includes(key)) { e.preventDefault(); pick(key.charCodeAt(0) - 97); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Enter' && e.target.id !== 'submitBtn' && e.target.id !== 'quitBtn') { e.preventDefault(); move(1); }
+      else if (key === 'f') { e.preventDefault(); S.flags[S.current] = !S.flags[S.current]; renderTest(); }
+    });
+
+    renderIntro();
+    renderTicker();
+    route();
+  </script>
+</body>
+</html>
