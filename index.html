@@ -364,12 +364,20 @@
         <p id="resultCopy" class="result-copy"></p>
         <div id="summary" class="summary"></div>
       </div>
+      <div class="result-actions">
+        <button id="againBtn" class="primary" type="button">Try again (new questions)</button>
+        <button id="missedBtn" class="secondary" type="button">Retry only my missed questions</button>
+        <button id="reviewBtn" class="secondary" type="button">Review test</button>
+        <button id="homeBtn" class="secondary" type="button">Back to courses</button>
+      </div>
+      <div id="reviewWrap" class="hidden">
       <div class="review-title">Review your answers</div>
       <div id="reviewTabs" class="review-tabs">
         <button type="button" id="tabMissed" class="on">Failed</button>
         <button type="button" id="tabAll">All questions</button>
       </div>
       <div id="review" class="review"></div>
+      </div>
       <div id="publishCard" class="publish hidden">
         <div class="publish-title" id="pubTitle">Publish your score on the leaderboard?</div>
         <p id="pubCopy">Your name and score will be added to the leaderboard.</p>
@@ -382,12 +390,6 @@
           </div>
         </div>
         <div id="pubList" class="lb"></div>
-      </div>
-      <div class="result-actions">
-        <button id="againBtn" class="primary" type="button">Try again (new questions)</button>
-        <button id="missedBtn" class="secondary" type="button">Retry only my missed questions</button>
-        <button id="copyBtn" class="secondary" type="button">Copy result</button>
-        <button id="homeBtn" class="secondary" type="button">Back to courses</button>
       </div>
     </section>
 
@@ -1225,6 +1227,8 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
       $('tabMissed').textContent = `Failed (${missed})`;
       $('tabAll').textContent = `All questions (${total})`;
       setReviewFilter(missed ? 'missed' : 'all');
+      $('reviewWrap').classList.add('hidden');
+      $('reviewBtn').textContent = 'Review test';
       if (!S.retry) {
         const hist = store.get(histKey(S.course), []);
         hist.push({ t: Date.now(), pct, score, total, mode: S.mode });
@@ -1285,12 +1289,12 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
         review.appendChild(p);
       }
     }
-    function copyResult() {
-      const score = scoreOf();
-      const total = S.items.length;
-      const pct = Math.round((score / total) * 100);
-      const text = `${S.course.code} CBT Practice Result\nName: ${candidate || 'Not provided'}\nScore: ${score}/${total} (${pct}%)\nMode: ${S.mode === 'study' ? 'Study' : 'Exam'} | Time: ${fmtTime(S.used)} of ${S.minutes} minutes`;
-      copyText(text, 'Result copied. You can paste it into WhatsApp.');
+    function toggleReview() {
+      const wrap = $('reviewWrap');
+      const opening = wrap.classList.contains('hidden');
+      wrap.classList.toggle('hidden', !opening);
+      $('reviewBtn').textContent = opening ? 'Hide review' : 'Review test';
+      if (opening) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function again() {
       const course = (S && S.course) || curCourse();
@@ -1358,7 +1362,7 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
     }
     function setupPublish() {
       const card = $('publishCard');
-      if (!S.canPublish) { card.classList.add('hidden'); return; }
+      if (!S.canPublish || S.mode !== 'exam') { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
       $('pubTitle').textContent = 'Publish your score on the leaderboard?';
       $('pubCopy').textContent = `${scoreOf()}/${S.items.length} in ${fmtTime(S.used)}. Your name and score will be added to the ${S.course.code} leaderboard.`;
@@ -1368,7 +1372,7 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
       $('lbName').value = candidate;
     }
     function publishScore() {
-      if (!S || !S.canPublish || S.published) return;
+      if (!S || !S.canPublish || S.mode !== 'exam' || S.published) return;
       const name = cleanName($('lbName').value);
       if (!name) { $('lbMsg').textContent = 'Enter a name to publish your score.'; return; }
       const entry = { name, score: scoreOf(), total: S.items.length, used: S.used, mode: S.mode, t: Date.now() };
@@ -1569,7 +1573,7 @@ JSON also works: [{ "q": "...", "o": ["a","b","c","d"], "a": 0, "e": "..." }]</p
     $('tabAll').addEventListener('click', () => setReviewFilter('all'));
     $('againBtn').addEventListener('click', again);
     $('missedBtn').addEventListener('click', retryMissed);
-    $('copyBtn').addEventListener('click', copyResult);
+    $('reviewBtn').addEventListener('click', toggleReview);
     $('homeBtn').addEventListener('click', goHome);
     $('adminAdd').addEventListener('click', adminAdd);
     $('adminCopy').addEventListener('click', adminCopy);
